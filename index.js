@@ -10,11 +10,6 @@ const port = process.env.PORT || "3000";
 // DB Connected
 connectDB();
 
-console.log(process.env.DB_USER,"hello index.js");
-console.log(process.env.DB_PASS);
-
-
-
 // Project Running
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`)
