@@ -10,9 +10,19 @@ import projectStart from "../routes/startProject.routes.js";
 const app = express();
 
 // ================= MIDDLEWARES =================
-app.use(cors());
+
+const corsConfig = {
+  origin: "*",
+  Credential:true,
+  methods: ["GET","POST","PUT","DELETE"]
+}
+
+app.options("",cors(corsConfig))
+
+app.use(cors(corsConfig));
 app.use(express.json());
 app.use(cookieParser());
+
 
 // ================= ROUTES =================
 
