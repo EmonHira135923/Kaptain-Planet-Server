@@ -10,11 +10,11 @@ const port = process.env.PORT || 3000;
 const StartServer = async() => {
 
     // Db Connection
-    // await connectDB();
+    await connectDB();
 
     // Project Running
     app.listen(port,()=>{
-        console.log(`User Management System is running now ${port}`)
+        console.log(`Kaptain Planet Management System is running now ${port}`)
     })
 }
 

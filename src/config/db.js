@@ -3,7 +3,7 @@ dotenv.config();
 import {MongoClient,ServerApiVersion} from "mongodb";
 
 // uri
-const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@user-role-management-sy.gpf7qmk.mongodb.net/?appName=User-Role-Management-System`;
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@kaptain-planet.d6qbtlr.mongodb.net/?appName=kaptain-planet`;
 
 // client
 const client = new MongoClient(uri, {
@@ -20,7 +20,7 @@ let db;
 export const connectDB = async() => {
     try{
         await client.connect();
-        db = client.db("Kaptain-Planet");
+        db = client.db("Kaptain-Planet-Management");
         console.log("MongoDB Connection Successfully");
     }
     catch(err){
