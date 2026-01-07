@@ -5,6 +5,7 @@ import users from "../routes/users.routes.js";
 import auth from "../routes/auth.routes.js";
 import admin from "../routes/admin.routes.js";
 import blog from "../routes/blog.routes.js";
+import projectStart from "../routes/startProject.routes.js";
 
 const app = express();
 
@@ -16,6 +17,8 @@ app.use(cookieParser());
 // ================= ROUTES =================
 
 
+// Project Start
+app.use("/",projectStart);
 
 // Auth routes
 app.use("/api", auth);
