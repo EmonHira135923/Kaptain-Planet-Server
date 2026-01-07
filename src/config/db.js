@@ -21,7 +21,7 @@ let postCollection;
 
 export const connectDB = async() => {
     try{
-        await client.connect();
+        // await client.connect();
         db = client.db("Kaptain-Planet-Management");
         userCollection = db.collection("users");
         postCollection = db.collection("posts");

@@ -1,8 +1,6 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-
-import projectsStart from "../routes/ProjectStart.routes.js";
 import users from "../routes/users.routes.js";
 import auth from "../routes/auth.routes.js";
 import admin from "../routes/admin.routes.js";
@@ -23,8 +21,7 @@ app.use(cookieParser());
 
 // ================= ROUTES =================
 
-// Base / test route
-app.use("/", projectsStart);
+
 
 // Auth routes
 app.use("/api", auth);
