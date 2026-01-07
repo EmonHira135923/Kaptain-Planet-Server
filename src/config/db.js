@@ -33,6 +33,16 @@ export const connectDB = async() => {
     }
 }
 
-export const getDB = () => db;
-export const getUsers = () => userCollection;
-export const getPosts = () => postCollection;
+export const getUsers = () => {
+  if (!userCollection) {
+    throw new Error("DB not connected: users");
+  }
+  return userCollection;
+};
+
+export const getPosts = () => {
+  if (!postCollection) {
+    throw new Error("DB not connected: posts");
+  }
+  return postCollection;
+};

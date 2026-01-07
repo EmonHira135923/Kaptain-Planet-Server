@@ -38,10 +38,15 @@ app.use("/api", admin);
 app.use((err, req, res, next) => {
   console.error("🔥 Global Error:", err);
 
+  if (res.headersSent) {
+    return next(err);
+  }
+
   res.status(err.status || 500).json({
     success: false,
-    message: err.message || "Internal Server Error"
+    message: err.message || "Internal Server Error",
   });
 });
+
 
 export default app;
