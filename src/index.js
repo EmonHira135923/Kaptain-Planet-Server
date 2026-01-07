@@ -7,15 +7,18 @@ const port = process.env.PORT || 3000;
 
 
 // start server
-const StartServer = async() => {
-
-    // Db Connection
+const StartServer = async () => {
+  try {
     await connectDB();
 
-    // Project Running
-    app.listen(port,()=>{
-        console.log(`Kaptain Planet Management System is running now ${port}`)
-    })
-}
+    app.listen(port, () => {
+      console.log(`🚀 Kaptain Planet running on port ${port}`);
+    });
+  } catch (err) {
+    console.error("❌ Server failed to start", err.message);
+    process.exit(1);
+  }
+};
+
 
 StartServer();

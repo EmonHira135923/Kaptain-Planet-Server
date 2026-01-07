@@ -1,20 +1,47 @@
 import express from "express";
 import cors from "cors";
-import projectsStart from "../routes/ProjectStart.routes.js"
+import cookieParser from "cookie-parser";
 
+import projectsStart from "../routes/ProjectStart.routes.js";
+import users from "../routes/users.routes.js";
+import auth from "../routes/auth.routes.js";
+import admin from "../routes/admin.routes.js";
 
 const app = express();
 
-// Middlewares
-app.use(cors());
+// ================= MIDDLEWARES =================
+app.use(
+  cors({
+    origin: true,
+    credentials: true
+  })
+);
+
 app.use(express.json());
+app.use(cookieParser());
 
+// ================= ROUTES =================
 
+// Base / test route
+app.use("/", projectsStart);
 
-// Routes
-app.use("/",projectsStart);
+// Auth routes
+app.use("/api", auth);
 
+// User routes (logged user)
+app.use("/api", users);
 
+// Admin routes
+app.use("/api", admin);
 
+// ================= GLOBAL ERROR HANDLER =================
+app.use((err, req, res, next) => {
+  console.error("🔥 Global Error:", err);
+
+  res.status(err.status || 500).json({
+    success: false,
+    message: err.message || "Internal Server Error"
+  });
+});
 
 export default app;

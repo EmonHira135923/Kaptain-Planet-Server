@@ -15,7 +15,8 @@ const client = new MongoClient(uri, {
 });
 
 let db;
-let userCollection
+let userCollection;
+let postCollection;
 
 
 export const connectDB = async() => {
@@ -23,6 +24,7 @@ export const connectDB = async() => {
         await client.connect();
         db = client.db("Kaptain-Planet-Management");
         userCollection = db.collection("users");
+        postCollection = db.collection("posts");
         console.log("MongoDB Connection Successfully");
     }
     catch(err){
@@ -33,3 +35,4 @@ export const connectDB = async() => {
 
 export const getDB = () => db;
 export const getUsers = () => userCollection;
+export const getPosts = () => postCollection;

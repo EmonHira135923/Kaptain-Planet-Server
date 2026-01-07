@@ -1,22 +1,73 @@
 import jwt from "jsonwebtoken";
 
-export const VerifyToken = (req,res,next) => {
-    const token = req.headers.authorization?.split(" ")[1];
-    if (!token) return res.status(401).json({ message: "Unauthorized Person",success:false });
+// ================= VERIFY TOKEN =================
+export const verifyToken = (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
 
-    // jwt verify
-    jwt.verify(token,process.env.JWT_SECRET_KEY,(err,decoded)=>{
-        if(err){
-            return res.status(403).json({ message: "Invalid Token",success:false }); 
-        }
-        req.user = decoded;
-        // console.log("users",req.user)
-        next();
-    })
-}
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
 
+    const token = authHeader.split(" ")[1];
 
+    jwt.verify(token, process.env.JWT_SECRET_KEY, (err, decoded) => {
+      if (err) {
+        return res.status(403).json({
+          success: false,
+          message: "Invalid or expired token"
+        });
+      }
+
+      req.user = decoded;
+      next();
+    });
+
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: "Authentication failed"
+    });
+  }
+};
+
+// ================= ADMIN ONLY =================
 export const verifyAdmin = (req, res, next) => {
-    if (req.user.role !== "admin") return res.status(403).json({ message: "Admins only" });
-    next();
+  if (!req.user) {
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized"
+    });
+  }
+
+  if (req.user.role !== "admin") {
+    return res.status(403).json({
+      success: false,
+      message: "Admin access only"
+    });
+  }
+
+  next();
+};
+
+// ================= USER ONLY =================
+export const verifyUser = (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized"
+    });
+  }
+
+  if (req.user.role !== "user") {
+    return res.status(403).json({
+      success: false,
+      message: "User access only"
+    });
+  }
+
+  next();
 };
