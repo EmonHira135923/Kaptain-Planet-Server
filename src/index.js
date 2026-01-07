@@ -11,9 +11,9 @@ const StartServer = async () => {
   try {
     await connectDB();
 
-    app.listen(port, () => {
-      console.log(`🚀 Kaptain Planet running on port ${port}`);
-    });
+    // app.listen(port, () => {
+    //   console.log(`🚀 Kaptain Planet running on port ${port}`);
+    // });
   } catch (err) {
     console.error("❌ Server failed to start", err.message);
     process.exit(1);
