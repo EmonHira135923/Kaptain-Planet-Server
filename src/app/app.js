@@ -9,13 +9,7 @@ import blog from "../routes/blog.routes.js";
 const app = express();
 
 // ================= MIDDLEWARES =================
-app.use(
-  cors({
-    origin: true,
-    credentials: true
-  })
-);
-
+app.use(cors());
 app.use(express.json());
 app.use(cookieParser());
 
