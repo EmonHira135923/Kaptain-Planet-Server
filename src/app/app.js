@@ -6,6 +6,7 @@ import projectsStart from "../routes/ProjectStart.routes.js";
 import users from "../routes/users.routes.js";
 import auth from "../routes/auth.routes.js";
 import admin from "../routes/admin.routes.js";
+import blog from "../routes/blog.routes.js";
 
 const app = express();
 
@@ -33,6 +34,9 @@ app.use("/api", users);
 
 // Admin routes
 app.use("/api", admin);
+
+// Blog routes
+app.use("/api",blog);
 
 // ================= GLOBAL ERROR HANDLER =================
 app.use((err, req, res, next) => {
