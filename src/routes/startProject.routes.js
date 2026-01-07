@@ -1,9 +1,8 @@
 import express from "express";
-import { ProjectStartController } from "../controllers/ProjectStart.controller.js";
-
+import { ProjectStartController } from "../controllers/projectStart.controller.js";
 
 const router = express.Router();
 
-router.get("/",ProjectStartController);
+router.get("/", ProjectStartController);
 
 export default router;
