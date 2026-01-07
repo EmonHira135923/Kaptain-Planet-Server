@@ -1,14 +1,15 @@
 import { ObjectId } from "mongodb";
 import slugify from "slugify";
-import { getPosts } from "../config/db.js";
-import cloudinary from "../config/cloudinary.js";
 import fs from "fs";
+import cloudinary from "../config/cloudinary.js";
+import { getPosts } from "../config/db.js";
 import { createBlogPost } from "../models/blog.schema.js";
 
-// CREATE BLOG
+/* ================= CREATE BLOG (ADMIN) ================= */
 export const createBlog = async (req, res, next) => {
   try {
     const postCollection = getPosts();
+
     const {
       title,
       shortDescription,
@@ -18,6 +19,13 @@ export const createBlog = async (req, res, next) => {
       date,
       type,
     } = req.body;
+
+    if (!title || !shortDescription || !content) {
+      return res.status(400).json({
+        success: false,
+        message: "Required fields missing",
+      });
+    }
 
     const slug = slugify(title, { lower: true, strict: true });
 
@@ -48,7 +56,7 @@ export const createBlog = async (req, res, next) => {
       title,
       slug,
       shortDescription,
-      content,
+      content: typeof content === "string" ? JSON.parse(content) : content,
       category,
       location,
       date,
@@ -61,23 +69,20 @@ export const createBlog = async (req, res, next) => {
 
     res.status(201).json({
       success: true,
-      message: "Blog created (draft)",
+      message: "Blog created as draft",
     });
   } catch (err) {
     next(err);
   }
 };
 
-// UPDATE BLOG
+/* ================= UPDATE BLOG (ADMIN) ================= */
 export const updateBlog = async (req, res, next) => {
   try {
     const postCollection = getPosts();
     const { id } = req.params;
 
-    const blog = await postCollection.findOne({
-      _id: new ObjectId(id),
-    });
-
+    const blog = await postCollection.findOne({ _id: new ObjectId(id) });
     if (!blog) {
       return res.status(404).json({
         success: false,
@@ -88,11 +93,25 @@ export const updateBlog = async (req, res, next) => {
     let updateData = { updatedAt: new Date() };
 
     if (req.body.title) {
-      updateData.title = req.body.title;
-      updateData.slug = slugify(req.body.title, {
+      const newSlug = slugify(req.body.title, {
         lower: true,
         strict: true,
       });
+
+      const slugExists = await postCollection.findOne({
+        slug: newSlug,
+        _id: { $ne: blog._id },
+      });
+
+      if (slugExists) {
+        return res.status(400).json({
+          success: false,
+          message: "Title already used",
+        });
+      }
+
+      updateData.title = req.body.title;
+      updateData.slug = newSlug;
     }
 
     if (req.body.shortDescription)
@@ -100,8 +119,14 @@ export const updateBlog = async (req, res, next) => {
     if (req.body.category) updateData.category = req.body.category;
     if (req.body.location) updateData.location = req.body.location;
     if (req.body.date) updateData.date = req.body.date;
-    if (req.body.content)
-      updateData.content = JSON.parse(req.body.content);
+    if (req.body.type) updateData.type = req.body.type;
+
+    if (req.body.content) {
+      updateData.content =
+        typeof req.body.content === "string"
+          ? JSON.parse(req.body.content)
+          : req.body.content;
+    }
 
     if (req.file) {
       if (blog.coverImage?.public_id) {
@@ -121,7 +146,7 @@ export const updateBlog = async (req, res, next) => {
     }
 
     await postCollection.updateOne(
-      { _id: new ObjectId(id) },
+      { _id: blog._id },
       { $set: updateData }
     );
 
@@ -131,12 +156,19 @@ export const updateBlog = async (req, res, next) => {
   }
 };
 
-// PUBLISH / UNPUBLISH
+/* ================= PUBLISH / UNPUBLISH ================= */
 export const togglePublishBlog = async (req, res, next) => {
   try {
     const postCollection = getPosts();
     const { id } = req.params;
     const { status } = req.body;
+
+    if (!["draft", "published"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid status",
+      });
+    }
 
     await postCollection.updateOne(
       { _id: new ObjectId(id) },
@@ -152,23 +184,51 @@ export const togglePublishBlog = async (req, res, next) => {
   }
 };
 
-// PUBLIC BLOGS
+/* ================= PUBLIC BLOGS (Pagination + Search) ================= */
 export const getPublishedBlogs = async (req, res, next) => {
   try {
     const postCollection = getPosts();
 
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 6;
+    const skip = (page - 1) * limit;
+
+    const { search, category } = req.query;
+
+    let filter = { status: "published" };
+
+    if (search) {
+      filter.$or = [
+        { title: { $regex: search, $options: "i" } },
+        { shortDescription: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    if (category) filter.category = category;
+
     const blogs = await postCollection
-      .find({ status: "published" })
+      .find(filter)
       .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .project({ content: 0 })
       .toArray();
 
-    res.json({ success: true, blogs });
+    const total = await postCollection.countDocuments(filter);
+
+    res.json({
+      success: true,
+      page,
+      total,
+      totalPages: Math.ceil(total / limit),
+      blogs,
+    });
   } catch (err) {
     next(err);
   }
 };
 
-// SINGLE BLOG
+/* ================= SINGLE BLOG ================= */
 export const getBlogBySlug = async (req, res, next) => {
   try {
     const postCollection = getPosts();
@@ -191,7 +251,7 @@ export const getBlogBySlug = async (req, res, next) => {
   }
 };
 
-// ADMIN ALL BLOGS
+/* ================= ADMIN ALL BLOGS ================= */
 export const getAllBlogsAdmin = async (req, res, next) => {
   try {
     const postCollection = getPosts();
