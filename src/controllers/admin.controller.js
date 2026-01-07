@@ -14,13 +14,12 @@ export const getAllUsers = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      users
+      users,
     });
-
   } catch (err) {
     res.status(500).json({
       success: false,
-      message: "Failed to fetch users"
+      message: "Failed to fetch users",
     });
   }
 };
@@ -39,19 +38,18 @@ export const getUserById = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "User not found",
       });
     }
 
     res.status(200).json({
       success: true,
-      user
+      user,
     });
-
   } catch (err) {
     res.status(500).json({
       success: false,
-      message: "Failed to fetch user"
+      message: "Failed to fetch user",
     });
   }
 };
@@ -63,73 +61,72 @@ export const updateUserByAdmin = async (req, res) => {
     const { id } = req.params;
     const { phone, role } = req.body;
 
-    // ❌ Admin cannot update himself
     if (req.user._id === id && role) {
       return res.status(403).json({
         success: false,
-        message: "Admin cannot change own role"
+        message: "Admin cannot change own role",
       });
     }
 
     const user = await userCollection.findOne({
-      _id: new ObjectId(id)
+      _id: new ObjectId(id),
     });
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "User not found",
       });
     }
 
     const ALLOWED_ROLES = ["admin", "user"];
-
     if (role && !ALLOWED_ROLES.includes(role)) {
-        return res.status(400).json({
-            success: false,
-            message: "Invalid role"
-        });
-    }
-
-
-    // ❌ Admin cannot change another admin's role
-    if (user.role === "admin" && role) {
-      return res.status(403).json({
+      return res.status(400).json({
         success: false,
-        message: "Admin role is locked"
+        message: "Invalid role",
       });
     }
 
-    // 🔒 Allow only user → admin
+    if (user.role === "admin" && role) {
+      return res.status(403).json({
+        success: false,
+        message: "Admin role is locked",
+      });
+    }
+
     if (role && role !== "admin") {
       return res.status(400).json({
         success: false,
-        message: "Invalid role change"
+        message: "Invalid role change",
       });
     }
 
     let updateData = {
-      updatedAt: new Date()
+      updatedAt: new Date(),
     };
 
     updateData.role = sanitizeRole(role);
-
     if (phone) updateData.phone = phone;
     if (role === "admin") updateData.role = "admin";
 
-    // 🖼️ image update
+    // 🖼️ image update (FIXED)
     if (req.file) {
       if (user?.image?.public_id) {
         await cloudinary.uploader.destroy(user.image.public_id);
       }
 
-      const img = await cloudinary.uploader.upload(req.file.path, {
-        folder: "users"
+      const uploadResult = await new Promise((resolve, reject) => {
+        cloudinary.uploader
+          .upload_stream({ folder: "users" }, (error, result) => {
+            if (error) reject(error);
+            else resolve(result);
+          })
+          .end(req.file.buffer);
       });
 
       updateData.image = {
-        url: img.secure_url,
-        public_id: img.public_id
+        url: uploadResult.secure_url,
+        public_id: uploadResult.public_id,
       };
     }
 
@@ -140,17 +137,15 @@ export const updateUserByAdmin = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: "User updated successfully"
+      message: "User updated successfully",
     });
-
   } catch (err) {
     res.status(500).json({
       success: false,
-      message: "Admin update failed"
+      message: "Admin update failed",
     });
   }
 };
-
 
 // ================= DELETE USER BY ADMIN =================
 export const deleteUserByAdmin = async (req, res) => {
@@ -162,19 +157,19 @@ export const deleteUserByAdmin = async (req, res) => {
     if (req.user._id === id) {
       return res.status(403).json({
         success: false,
-        message: "Admin cannot delete own account"
+        message: "Admin cannot delete own account",
       });
     }
 
     // 🔍 Find target user
     const targetUser = await userCollection.findOne({
-      _id: new ObjectId(id)
+      _id: new ObjectId(id),
     });
 
     if (!targetUser) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "User not found",
       });
     }
 
@@ -182,7 +177,7 @@ export const deleteUserByAdmin = async (req, res) => {
     if (req.user.role === "admin" && targetUser.role === "admin") {
       return res.status(403).json({
         success: false,
-        message: "Admin cannot delete another admin"
+        message: "Admin cannot delete another admin",
       });
     }
 
@@ -193,20 +188,18 @@ export const deleteUserByAdmin = async (req, res) => {
 
     // 🧨 delete user
     await userCollection.deleteOne({
-      _id: new ObjectId(id)
+      _id: new ObjectId(id),
     });
 
     res.status(200).json({
       success: true,
-      message: "User deleted successfully"
+      message: "User deleted successfully",
     });
-
   } catch (err) {
     console.error(err);
     res.status(500).json({
       success: false,
-      message: "Admin delete failed"
+      message: "Admin delete failed",
     });
   }
 };
-

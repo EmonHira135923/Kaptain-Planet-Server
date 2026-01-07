@@ -3,7 +3,6 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { ObjectId } from "mongodb";
 import cloudinary from "../config/cloudinary.js";
-import fs from "fs";
 import { createUser } from "../models/users.schema.js";
 
 // ================= REGISTER =================
@@ -17,16 +16,19 @@ export const CreateUserController = async (req, res) => {
     let image = { url: null, public_id: null };
 
     if (req.file) {
-      const upload = await cloudinary.uploader.upload(req.file.path, {
-        folder: "users"
+      const uploadResult = await new Promise((resolve, reject) => {
+        cloudinary.uploader
+          .upload_stream({ folder: "users" }, (error, result) => {
+            if (error) reject(error);
+            else resolve(result);
+          })
+          .end(req.file.buffer);
       });
 
       image = {
-        url: upload.secure_url,
-        public_id: upload.public_id
+        url: uploadResult.secure_url,
+        public_id: uploadResult.public_id,
       };
-
-      fs.unlinkSync(req.file.path); // ✅ temp delete
     }
 
     const userData = createUser({
@@ -35,20 +37,19 @@ export const CreateUserController = async (req, res) => {
       password: hashedPassword,
       phone,
       image,
-      role: "user"
+      role: "user",
     });
 
     await userCollection.insertOne(userData);
 
     res.status(201).json({
       success: true,
-      message: "User registered successfully"
+      message: "User registered successfully",
     });
-
   } catch (err) {
     res.status(400).json({
       success: false,
-      message: "User registration failed"
+      message: "User registration failed",
     });
   }
 };
@@ -60,17 +61,17 @@ export const LoginController = async (req, res) => {
     const { email, password } = req.body;
 
     if (!req.body) {
-    return res.status(400).json({
-      success: false,
-      message: "Request body missing"
-    });
-  }
+      return res.status(400).json({
+        success: false,
+        message: "Request body missing",
+      });
+    }
 
     const user = await userCollection.findOne({ email });
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: "Invalid credentials"
+        message: "Invalid credentials",
       });
     }
 
@@ -78,7 +79,7 @@ export const LoginController = async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({
         success: false,
-        message: "Invalid credentials"
+        message: "Invalid credentials",
       });
     }
 
@@ -86,7 +87,7 @@ export const LoginController = async (req, res) => {
       {
         _id: user._id,
         email: user.email,
-        role: user.role
+        role: user.role,
       },
       process.env.JWT_SECRET_KEY,
       { expiresIn: "1h" }
@@ -95,13 +96,12 @@ export const LoginController = async (req, res) => {
     res.status(200).json({
       success: true,
       message: "Login successful",
-      accessToken
+      accessToken,
     });
-
   } catch (err) {
     res.status(500).json({
       success: false,
-      message: "Login failed"
+      message: "Login failed",
     });
   }
 };
@@ -112,12 +112,12 @@ export const LogoutController = async (req, res) => {
     res.clearCookie("refreshToken");
     res.status(200).json({
       success: true,
-      message: "Logout successful"
+      message: "Logout successful",
     });
   } catch (err) {
     res.status(500).json({
       success: false,
-      message: "Logout failed"
+      message: "Logout failed",
     });
   }
 };
@@ -135,19 +135,18 @@ export const GetMyProfileController = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "User not found",
       });
     }
 
     res.status(200).json({
       success: true,
-      user
+      user,
     });
-
   } catch (err) {
     res.status(500).json({
       success: false,
-      message: "Failed to get profile"
+      message: "Failed to get profile",
     });
   }
 };
