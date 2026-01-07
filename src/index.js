@@ -7,18 +7,18 @@ const port = process.env.PORT || 3000;
 
 
 // start server
-const StartServer = async () => {
-  try {
-    await connectDB();
+// const StartServer = async () => {
+//   try {
+//     await connectDB();
 
-    // app.listen(port, () => {
-    //   console.log(`🚀 Kaptain Planet running on port ${port}`);
-    // });
-  } catch (err) {
-    console.error("❌ Server failed to start", err.message);
-    process.exit(1);
-  }
-};
+//     // app.listen(port, () => {
+//     //   console.log(`🚀 Kaptain Planet running on port ${port}`);
+//     // });
+//   } catch (err) {
+//     console.error("❌ Server failed to start", err.message);
+//     process.exit(1);
+//   }
+// };
 
 
-StartServer();
+// StartServer();
