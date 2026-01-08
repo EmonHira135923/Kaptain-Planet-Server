@@ -13,7 +13,7 @@ const app = express();
 // ================= MIDDLEWARES =================
 const corsConfig = {
   origin: [
-    "http://localhost:5173",
+    "http://localhost:5174",
     "https://kaptain-planet-client.vercel.app",
     "https://amazing-marigold-1c9794.netlify.app",
   ],
