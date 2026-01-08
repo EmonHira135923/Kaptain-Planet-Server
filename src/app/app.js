@@ -18,6 +18,7 @@ const corsConfig = {
     "http://localhost:3000",
     "https://kaptain-planet-api.vercel.app",
     "https://kaptain-planet-client.vercel.app",
+    "https://kaptain-planet-client.vercel.app",
   ],
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
