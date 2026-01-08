@@ -13,10 +13,15 @@ const app = express();
 // ================= MIDDLEWARES =================
 
 const corsConfig = {
-  origin: "*",
-  Credential:true,
-  methods: ["GET","POST","PUT","DELETE"]
-}
+  origin: [
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "https://kaptain-planet-api.vercel.app",
+  ],
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
 
 app.options("",cors(corsConfig))
 
