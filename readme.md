@@ -1,27 +1,38 @@
 # 🌍 Kaptain Planet – Backend Server
 
-A production-ready backend server for an **NGO + Portfolio + Blog platform**, built with **Node.js, Express, MongoDB**, and secured using **JWT-based authentication & role-based authorization**.
+[![Node.js](https://img.shields.io/badge/Node.js-v20-blue?logo=node.js)](https://nodejs.org/) 
+[![Express](https://img.shields.io/badge/Express.js-v4.18-green?logo=express)](https://expressjs.com/) 
+[![MongoDB](https://img.shields.io/badge/MongoDB-v6.0-green?logo=mongodb)](https://www.mongodb.com/) 
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-This backend powers:
-
-* User & Admin authentication
-* Role-based dashboards (Admin / User)
-* NGO Project & Blog management
-* Secure media upload (Cloudinary)
+A **production-ready backend server** for an **NGO + Portfolio + Blog platform**, built with **Node.js, Express, MongoDB**, and secured with **JWT-based authentication & role-based authorization**.
 
 ---
 
-## 🚀 Tech Stack
+## 🚀 Features
 
-* **Node.js** (ESM)
-* **Express.js**
-* **MongoDB Atlas**
-* **JWT Authentication**
-* **Bcrypt** (password hashing)
-* **Multer** (file uploads)
-* **Cloudinary** (image storage)
-* **Slugify** (SEO-friendly URLs)
-* **dotenv**
+- User & Admin authentication  
+- Role-based dashboards (Admin / User)  
+- NGO Project & Blog management  
+- Secure media upload using Cloudinary  
+- Rich blog content with SEO-friendly slugs  
+- Comment & reply system with nested replies  
+- Pagination, search, and category filtering  
+- Production-ready error handling  
+
+---
+
+## 🛠 Tech Stack
+
+- **Node.js (ESM)** – Server runtime  
+- **Express.js** – Web framework  
+- **MongoDB Atlas** – NoSQL database  
+- **JWT** – Authentication  
+- **Bcrypt** – Password hashing  
+- **Multer + Streamifier** – File uploads  
+- **Cloudinary** – Image storage  
+- **Slugify** – SEO-friendly URLs  
+- **dotenv** – Environment management  
 
 ---
 
@@ -37,7 +48,8 @@ src/
 ├── controllers/
 │   ├── auth.controller.js
 │   ├── users.controller.js
-│   └── blog.controller.js
+│   ├── blog.controller.js
+│   └── comment.controller.js
 ├── middlewares/
 │   ├── auth.middleware.js
 │   ├── role.middleware.js
@@ -45,182 +57,114 @@ src/
 │   └── multer.config.js
 ├── models/
 │   ├── users.schema.js
-│   └── blog.schema.js
+│   ├── blog.schema.js
+│   └── comment.schema.js
 ├── routes/
 │   ├── auth.routes.js
 │   ├── users.routes.js
 │   ├── admin.routes.js
-│   └── blog.routes.js
+│   ├── blog.routes.js
+│   └── comment.routes.js
 ├── index.js
-```
+🔐 Authentication & Authorization
+Roles
 
----
+user
 
-## 🔐 Authentication & Authorization
+admin
 
-### Roles
+Security Rules
 
-* `user`
-* `admin`
+Users cannot access admin routes
 
-### Security Rules
+Admin cannot delete self or other admins
 
-* Users **cannot access admin routes**
-* Admin **cannot delete own account**
-* Admin **cannot delete another admin**
-* Role change only allowed via **admin API**
-* Role validation done at **controller + helper level** (double protection)
+Role change only via admin API
 
----
+Controller + middleware double validation
 
-## 🧑‍💻 AUTH APIs
+🧑‍💻 Auth APIs
+Endpoint	Method	Description
+/api/auth/register	POST	Register new user (role forced to user)
+/api/auth/login	POST	Login & get JWT token
+/api/auth/logout	POST	Logout user
+👤 User APIs (Authenticated)
+Endpoint	Method	Description
+/api/users/me	GET	Get own profile
+/api/users/me	PATCH	Update profile (phone, image)
+🛡 Admin APIs
+Endpoint	Method	Description
+/api/admin/users	GET	Get all users
+/api/admin/users/:id	GET	Get single user by ID
+/api/admin/users/:id	PATCH	Update user (role / phone / image)
+/api/admin/users/:id	DELETE	Delete user (restrictions applied)
+📝 Blog APIs
+Admin
+Endpoint	Method	Description
+/api/admin/blogs	POST	Create blog
+/api/admin/blogs/:id	PATCH	Update blog
+/api/admin/blogs/:id/publish	PATCH	Publish / unpublish blog
+/api/admin/blogs	GET	Get all blogs
+Public
+Endpoint	Method	Description
+/api/blogs	GET	Get published blogs (pagination + search + category)
+/api/blogs/:slug	GET	Get blog by slug
+💬 Comment & Reply APIs
+Endpoint	Method	Description
+/api/comments	POST	Add comment (user only)
+/api/comments/reply	POST	Reply to comment (user only)
+/api/blogs/:blogId/comments	GET	Get nested comments (approved only)
+/api/comments/:id	DELETE	Delete comment (admin / owner)
+🖼 Image Handling
 
-### Register User
+Multer + memory storage
 
-`POST /api/auth/register`
+Cloudinary upload (old images auto-delete)
 
-* Create new user
-* Image upload supported
-* Role is always forced to `user`
+Streamifier handles buffer uploads
 
-### Login
+Temporary files removed after upload
 
-`POST /api/auth/login`
+📦 Database Collections
+Users
 
-* JWT access token generated
+name (unique)
 
-### Logout
+email (unique)
 
-`POST /api/auth/logout`
+password (hashed)
 
----
+phone
 
-## 👤 USER APIs (Logged-in Users)
+image
 
-### Get My Profile
+role
 
-`GET /api/users/me`
+createdAt / updatedAt
 
-### Update My Profile
+Posts (Blogs)
 
-`PATCH /api/users/me`
+title, slug (unique)
 
-* Can update phone & image only
+shortDescription
 
----
+content (array of rich blocks)
 
-## 🛡️ ADMIN APIs
+category, location, date, type
 
-### Get All Users
+coverImage
 
-`GET /api/admin/users`
+status (draft / published)
 
-### Get User By ID
+createdBy, createdAt, updatedAt
 
-`GET /api/admin/users/:id`
+Comments
 
-### Update User (Role / Phone / Image)
+blogId, userId, userName, userRole
 
-`PATCH /api/admin/users/:id`
+comment, parentId, status, createdAt
 
-* Admin cannot change own role
-
-### Delete User
-
-`DELETE /api/admin/users/:id`
-
-* Admin cannot delete self
-* Admin cannot delete admin
-
----
-
-## 📝 BLOG SYSTEM
-
-### Blog Features
-
-* Draft & Published status
-* SEO-friendly slug
-* Admin-only create/update/publish
-* Public read access
-
----
-
-### Create Blog (Admin)
-
-`POST /api/admin/blogs`
-
-### Update Blog (Admin)
-
-`PATCH /api/admin/blogs/:id`
-
-### Publish / Unpublish Blog
-
-`PATCH /api/admin/blogs/:id/publish`
-
-### Get All Blogs (Admin)
-
-`GET /api/admin/blogs`
-
-### Get Published Blogs (Public)
-
-`GET /api/blogs`
-
-### Get Blog by Slug
-
-`GET /api/blogs/:slug`
-
----
-
-## 🖼️ Image Handling
-
-* Multer handles uploads
-* Cloudinary stores images
-* Old images auto-deleted on update
-* Temporary files removed after upload
-
----
-
-## 📦 Database Collections
-
-### Users Collection
-
-* name (unique)
-* email (unique)
-* password (hashed)
-* phone
-* image
-* role
-* createdAt
-* updatedAt
-
-### Posts (Blogs)
-
-* title
-* slug (unique)
-* shortDescription
-* content (array / rich blocks)
-* category
-* location
-* date
-* type (ngo / blog)
-* coverImage
-* status (draft / published)
-* createdBy
-* createdAt
-
----
-
-## 🧪 Error Handling
-
-* Centralized global error handler
-* Try–catch in all controllers
-* Proper HTTP status codes
-
----
-
-## 🔒 Environment Variables
-
-```env
+🔒 Environment Variables
 PORT=5000
 DB_USER=your_db_user
 DB_PASS=your_db_pass
@@ -228,37 +172,37 @@ JWT_SECRET_KEY=your_secret_key
 CLOUD_NAME=cloudinary_name
 CLOUD_APIKEY=cloudinary_key
 CLOUD_API_SECRET=cloudinary_secret
-```
 
----
+✅ Project Status
 
-## ✅ Project Status
+Authentication system ✅
 
-✔ Authentication system completed
-✔ Role-based authorization completed
-✔ Admin dashboard backend completed
-✔ User dashboard backend completed
-✔ Blog system completed
-✔ Secure image upload completed
-✔ Production-ready structure
+Role-based authorization ✅
 
----
+Admin & User dashboard backend ✅
 
-## 👨‍💻 Author
+Blog system ✅
 
-**Kaptain Planet Backend**
-Built as a learning + real-world NGO platform project.
+Comment & reply system ✅
 
----
+Secure image upload ✅
 
-## ⭐ Next Possible Improvements
+Production-ready structure ✅
 
-* Pagination & search filters
-* Refresh token system
-* Rate limiting
-* Comments & reactions on blogs
-* Admin analytics APIs
+⭐ Next Improvements
 
----
+Refresh token system
 
-🔥 *This backend follows industry-level best practices and is ready for frontend integration.*
+Rate limiting & security headers
+
+Admin analytics APIs
+
+Comment moderation
+
+Advanced blog filters & search
+
+👨‍💻 Author
+
+Kaptain Planet Backend – Learning + Real-world NGO platform project
+
+🔥 All APIs are production-ready and integrated with role-based security, file uploads, and nested comment system.
