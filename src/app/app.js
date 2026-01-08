@@ -19,6 +19,7 @@ const corsConfig = {
     " https://api-kaptain-planet.vercel.app/api",
     "https://kaptain-planet-client.vercel.app",
     "https://kaptain-planet-client.vercel.app",
+    "https://amazing-marigold-1c9794.netlify.app",
   ],
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
