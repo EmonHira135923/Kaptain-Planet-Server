@@ -11,7 +11,6 @@ import comments from "../routes/comment.routes.js";
 const app = express();
 
 // ================= MIDDLEWARES =================
-
 const corsConfig = {
   origin: [
     "http://localhost:5173",
