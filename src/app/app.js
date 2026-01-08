@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import path from "path";
 import users from "../routes/users.routes.js";
 import auth from "../routes/auth.routes.js";
 import admin from "../routes/admin.routes.js";
@@ -26,7 +27,7 @@ const corsConfig = {
   allowedHeaders: ["Content-Type", "Authorization"],
 };
 
-app.options("*", cors(corsConfig));
+app.options("", cors(corsConfig));
 
 app.use(cors(corsConfig));
 app.use(express.json());
@@ -36,6 +37,9 @@ app.use(cookieParser());
 
 // Project Start
 app.use("/", projectStart);
+
+app.get("/favicon.ico", (req, res) => res.status(204).end());
+app.get("/favicon.png", (req, res) => res.status(204).end());
 
 // Auth routes
 app.use("/api", auth);
