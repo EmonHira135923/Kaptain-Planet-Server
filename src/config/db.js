@@ -17,6 +17,7 @@ const client = new MongoClient(uri, {
 let db;
 let userCollection;
 let postCollection;
+let commentCollection;
 
 
 export const connectDB = async() => {
@@ -25,6 +26,7 @@ export const connectDB = async() => {
         db = client.db("Kaptain-Planet-Management");
         userCollection = db.collection("users");
         postCollection = db.collection("posts");
+        commentCollection = db.collection("comments");
         console.log("MongoDB Connection Successfully");
     }
     catch(err){
@@ -45,4 +47,10 @@ export const getPosts = () => {
     throw new Error("DB not connected: posts");
   }
   return postCollection;
+};
+export const getComments = () => {
+  if (!postCollection) {
+    throw new Error("DB not connected: posts");
+  }
+  return commentCollection;
 };

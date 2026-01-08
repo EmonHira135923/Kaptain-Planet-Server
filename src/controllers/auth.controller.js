@@ -88,6 +88,7 @@ export const LoginController = async (req, res) => {
         _id: user._id,
         email: user.email,
         role: user.role,
+        name: user.name,
       },
       process.env.JWT_SECRET_KEY,
       { expiresIn: "1h" }

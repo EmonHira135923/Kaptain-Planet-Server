@@ -21,7 +21,6 @@ export const verifyToken = (req, res, next) => {
           message: "Invalid or expired token"
         });
       }
-
       req.user = decoded;
       next();
     });

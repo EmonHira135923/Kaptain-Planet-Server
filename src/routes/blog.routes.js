@@ -9,6 +9,7 @@ import {
   getAllBlogsAdmin,
 } from "../controllers/blog.controller.js";
 import { verifyAdmin, verifyToken } from "../middlewares/auth.middleware.js";
+import { validateBlogCreate } from "../middlewares/role.middleware.js";
 
 const router = express.Router();
 
@@ -22,6 +23,7 @@ router.post(
   verifyToken,
   verifyAdmin,
   upload.single("image"),
+  validateBlogCreate,
   createBlog
 );
 
@@ -30,6 +32,7 @@ router.patch(
   verifyToken,
   verifyAdmin,
   upload.single("image"),
+  validateBlogCreate,
   updateBlog
 );
 
