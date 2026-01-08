@@ -17,24 +17,23 @@ const corsConfig = {
     "http://localhost:5173",
     "http://localhost:3000",
     "https://kaptain-planet-api.vercel.app",
+    "https://kaptain-planet-client.vercel.app",
   ],
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
 };
 
-app.options("",cors(corsConfig))
+app.options("", cors(corsConfig));
 
 app.use(cors(corsConfig));
 app.use(express.json());
 app.use(cookieParser());
 
-
 // ================= ROUTES =================
 
-
 // Project Start
-app.use("/",projectStart);
+app.use("/", projectStart);
 
 // Auth routes
 app.use("/api", auth);
@@ -46,10 +45,10 @@ app.use("/api", users);
 app.use("/api", admin);
 
 // Blog routes
-app.use("/api",blog);
+app.use("/api", blog);
 
 // Comments
-app.use("/api",comments)
+app.use("/api", comments);
 
 // ================= GLOBAL ERROR HANDLER =================
 app.use((err, req, res, next) => {
@@ -64,6 +63,5 @@ app.use((err, req, res, next) => {
     message: err.message || "Internal Server Error",
   });
 });
-
 
 export default app;
