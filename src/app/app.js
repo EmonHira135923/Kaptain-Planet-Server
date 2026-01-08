@@ -15,9 +15,9 @@ const corsConfig = {
   origin: [
     "http://localhost:5173",
     "http://localhost:3000",
+    "http://localhost:5000",
     "https://kaptain-planet-api.vercel.app",
     " https://api-kaptain-planet.vercel.app/api",
-    "https://kaptain-planet-client.vercel.app",
     "https://kaptain-planet-client.vercel.app",
     "https://amazing-marigold-1c9794.netlify.app",
   ],
@@ -26,7 +26,7 @@ const corsConfig = {
   allowedHeaders: ["Content-Type", "Authorization"],
 };
 
-app.options("", cors(corsConfig));
+app.options("*", cors(corsConfig));
 
 app.use(cors(corsConfig));
 app.use(express.json());
