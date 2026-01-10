@@ -14,6 +14,7 @@ const app = express();
 const corsConfig = {
   origin: [
     "http://localhost:5174",
+    "http://localhost:5173",
     "https://kaptain-planet-client.vercel.app",
     "https://amazing-marigold-1c9794.netlify.app",
   ],
