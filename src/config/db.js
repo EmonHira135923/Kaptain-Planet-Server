@@ -18,6 +18,7 @@ let db;
 let userCollection;
 let postCollection;
 let commentCollection;
+let projectCollection;
 
 
 export const connectDB = async() => {
@@ -27,6 +28,7 @@ export const connectDB = async() => {
         userCollection = db.collection("users");
         postCollection = db.collection("posts");
         commentCollection = db.collection("comments");
+        projectCollection = db.collection("projects");
         console.log("MongoDB Connection Successfully");
     }
     catch(err){
@@ -49,8 +51,14 @@ export const getPosts = () => {
   return postCollection;
 };
 export const getComments = () => {
-  if (!postCollection) {
+  if (!commentCollection) {
     throw new Error("DB not connected: posts");
   }
   return commentCollection;
+};
+export const getProjects = () => {
+  if (!projectCollection) {
+    throw new Error("DB not connected: posts");
+  }
+  return projectCollection;
 };
