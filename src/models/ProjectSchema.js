@@ -1,6 +1,5 @@
 export const createProject = () => {
-    return{ 
-            id: "Number",      
+    return{     
             image: "String",    
             title: "String",        
             description: "String",     

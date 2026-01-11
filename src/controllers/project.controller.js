@@ -34,7 +34,6 @@ export const createProject = async (req, res) => {
     const files = mapFiles(req.files);
 
     const {
-      id,
       title,
       description,
       quote,
@@ -44,17 +43,13 @@ export const createProject = async (req, res) => {
       category
     } = req.body;
 
-    if (!title || !files['image'] || !description || !quote || !location || !category) {
-      return res.status(400).json({ message: "Required fields are missing" });
-    }
-
     // Check duplicate title
     const existingProject = await projectCollection.findOne({ title });
     if (existingProject) {
       return res.status(409).json({ message: "Project title already exists" });
     }
 
-    // Generate slug
+    // Generate slug from title
     const slug = slugify(title, { lower: true, strict: true });
 
     // Upload images to Cloudinary
@@ -67,6 +62,7 @@ export const createProject = async (req, res) => {
 
     const projectData = {
       title,
+      slug,
       description,
       quote,
       content_description1,
@@ -212,4 +208,52 @@ export const deleteProjectById = async (req, res) => {
     console.error("Error deleting project:", error);
     res.status(500).json({ message: "Failed to delete project", error: error.message });
   }
+};
+
+// Get project by slug
+export const getProjectBySlug = async (req, res) => {
+  try {
+    const projectCollection = getProjects();
+    const slug = req.params.slug;
+
+    const project = await projectCollection.findOne({ slug });
+    if (!project) return res.status(404).json({ message: "Project not found" });
+
+    res.status(200).json(project);
+  } catch (error) {
+    console.error("Error fetching project by slug:", error);
+    res.status(500).json({ message: "Failed to fetch project", error: error.message });
+  }
+};
+
+// Get projects by category
+export const getProjectsByCategory = async (req, res) => {
+  try {
+    const projectCollection = getProjects();
+    const category = req.params.category;
+
+    const projects = await projectCollection.find({ category }).toArray();
+    res.status(200).json(projects);
+  } catch (error) {
+    console.error("Error fetching projects by category:", error);
+    res.status(500).json({ message: "Failed to fetch projects", error: error.message });
+  }
+};
+
+// This is the template function for frontend form validation
+export const getProjectTemplate = () => {
+  return {
+    image: "String",
+    title: "String",
+    description: "String",
+    quote: "String",
+    image1: "String",
+    image2: "String",
+    content_description1: "String",
+    image3: "String",
+    content_description2: "String",
+    location: "String",
+    date: new Date(),
+    category: "String"
+  };
 };
