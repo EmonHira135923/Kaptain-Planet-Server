@@ -30,8 +30,6 @@ router.post("/comments/reply", verifyToken, replyToComment);
 // Delete comment
 router.delete("/comments/:id", verifyToken, deleteComment);
 
-// Additional routes for getting simple comments list
-router.get("/blogs/:blogId/comments/list", getCommentsByBlog); // If you have this function
-router.get("/projects/:projectId/comments/list", getCommentsByProject);
+
 
 export default router;
