@@ -23,6 +23,9 @@ router.post(
 // Get all projects
 router.get("/all-project", getAllProjects);
 
+router.get("/admin/all-project",verifyToken,verifyAdmin ,getAllProjects);
+router.get("/admin/get-project/:id",verifyToken,verifyAdmin,getProjectById);
+
 // Get a single project by _id
 router.get("/get-project/:id",  getProjectById);
 
