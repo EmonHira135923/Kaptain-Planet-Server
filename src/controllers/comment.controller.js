@@ -6,7 +6,7 @@ import { createComment } from "../models/comment.schema.js";
 // Add comment for both blog and project
 export const addComment = async (req, res, next) => {
   try {
-    const { blogId, projectId, comment } = req.body;
+    const { blogId, projectId, targetId, collection, comment } = req.body;
 
     if (!comment) {
       return res.status(400).json({
@@ -15,14 +15,7 @@ export const addComment = async (req, res, next) => {
       });
     }
 
-    // Validate that only one ID is provided
-    if ((blogId && projectId) || (!blogId && !projectId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Provide either blogId or projectId",
-      });
-    }
-
+    // Check if target exists
     if (blogId) {
       // Check blog exists & published
       const postCollection = getPosts();
@@ -50,6 +43,50 @@ export const addComment = async (req, res, next) => {
           message: "Project not found",
         });
       }
+    } else {
+      // If using targetId and collection
+      if (!targetId || !collection) {
+        return res.status(400).json({
+          success: false,
+          message: "Either blogId or projectId is required",
+        });
+      }
+      
+      // Validate collection type
+      if (!['blog', 'project'].includes(collection)) {
+        return res.status(400).json({
+          success: false,
+          message: "Collection must be 'blog' or 'project'",
+        });
+      }
+      
+      // Check if target exists based on collection
+      if (collection === 'blog') {
+        const postCollection = getPosts();
+        const blog = await postCollection.findOne({
+          _id: new ObjectId(targetId),
+          status: "published",
+        });
+
+        if (!blog) {
+          return res.status(404).json({
+            success: false,
+            message: "Blog not found",
+          });
+        }
+      } else if (collection === 'project') {
+        const projectCollection = getProjects();
+        const project = await projectCollection.findOne({
+          _id: new ObjectId(targetId),
+        });
+
+        if (!project) {
+          return res.status(404).json({
+            success: false,
+            message: "Project not found",
+          });
+        }
+      }
     }
 
     const commentCollection = getComments();
@@ -57,6 +94,8 @@ export const addComment = async (req, res, next) => {
     const commentData = createComment({
       ...(blogId && { blogId: new ObjectId(blogId) }),
       ...(projectId && { projectId: new ObjectId(projectId) }),
+      ...(targetId && { targetId: new ObjectId(targetId) }),
+      ...(collection && { collection }),
       userId: req.user._id,
       userName: req.user.name,
       userRole: req.user.role,
@@ -68,6 +107,55 @@ export const addComment = async (req, res, next) => {
     res.status(201).json({
       success: true,
       message: "Comment added successfully",
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// Unified function for getting nested comments
+export const getNestedCommentsByTarget = async (req, res, next) => {
+  try {
+    const { targetId, type } = req.params;
+    
+    if (!['blog', 'project'].includes(type)) {
+      return res.status(400).json({
+        success: false,
+        message: "Type must be 'blog' or 'project'",
+      });
+    }
+
+    const commentCollection = getComments();
+
+    const comments = await commentCollection
+      .find({
+        targetId: new ObjectId(targetId),
+        collection: type,
+        status: "approved",
+      })
+      .sort({ createdAt: 1 })
+      .toArray();
+
+    // Build tree
+    const map = {};
+    const roots = [];
+
+    comments.forEach((c) => {
+      c.replies = [];
+      map[c._id] = c;
+    });
+
+    comments.forEach((c) => {
+      if (c.parentId) {
+        map[c.parentId]?.replies.push(c);
+      } else {
+        roots.push(c);
+      }
+    });
+
+    res.json({
+      success: true,
+      comments: roots,
     });
   } catch (err) {
     next(err);
@@ -111,20 +199,12 @@ export const deleteComment = async (req, res, next) => {
 
 export const replyToComment = async (req, res, next) => {
   try {
-    const { blogId, projectId, parentId, comment } = req.body;
+    const { blogId, projectId, targetId, collection, parentId, comment } = req.body;
 
     if (!comment || !parentId) {
       return res.status(400).json({
         success: false,
         message: "Reply & parentId required",
-      });
-    }
-
-    // Validate that only one ID is provided
-    if ((blogId && projectId) || (!blogId && !projectId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Provide either blogId or projectId",
       });
     }
 
@@ -145,6 +225,8 @@ export const replyToComment = async (req, res, next) => {
     const replyData = createComment({
       ...(blogId && { blogId: new ObjectId(blogId) }),
       ...(projectId && { projectId: new ObjectId(projectId) }),
+      ...(targetId && { targetId: new ObjectId(targetId) }),
+      ...(collection && { collection }),
       userId: req.user._id,
       userName: req.user.name,
       userRole: req.user.role,
@@ -163,47 +245,7 @@ export const replyToComment = async (req, res, next) => {
   }
 };
 
-// Get comments for blog
-export const getCommentsByBlog = async (req, res, next) => {
-  try {
-    const commentCollection = getComments();
-    const { blogId } = req.params;
-
-    const comments = await commentCollection
-      .find({
-        blogId: new ObjectId(blogId),
-        status: "approved",
-      })
-      .sort({ createdAt: -1 })
-      .toArray();
-
-    res.json({ success: true, comments });
-  } catch (err) {
-    next(err);
-  }
-};
-
-// Get comments for project
-export const getCommentsByProject = async (req, res, next) => {
-  try {
-    const commentCollection = getComments();
-    const { projectId } = req.params;
-
-    const comments = await commentCollection
-      .find({
-        projectId: new ObjectId(projectId),
-        status: "approved",
-      })
-      .sort({ createdAt: -1 })
-      .toArray();
-
-    res.json({ success: true, comments });
-  } catch (err) {
-    next(err);
-  }
-};
-
-// Get nested comments for blog
+// For backward compatibility
 export const getNestedCommentsByBlog = async (req, res, next) => {
   try {
     const { blogId } = req.params;
@@ -211,7 +253,8 @@ export const getNestedCommentsByBlog = async (req, res, next) => {
 
     const comments = await commentCollection
       .find({
-        blogId: new ObjectId(blogId),
+        targetId: new ObjectId(blogId),
+        collection: 'blog',
         status: "approved",
       })
       .sort({ createdAt: 1 })
@@ -243,7 +286,7 @@ export const getNestedCommentsByBlog = async (req, res, next) => {
   }
 };
 
-// Get nested comments for project
+// For backward compatibility
 export const getNestedCommentsByProject = async (req, res, next) => {
   try {
     const { projectId } = req.params;
@@ -251,7 +294,8 @@ export const getNestedCommentsByProject = async (req, res, next) => {
 
     const comments = await commentCollection
       .find({
-        projectId: new ObjectId(projectId),
+        targetId: new ObjectId(projectId),
+        collection: 'project',
         status: "approved",
       })
       .sort({ createdAt: 1 })
@@ -277,39 +321,6 @@ export const getNestedCommentsByProject = async (req, res, next) => {
     res.json({
       success: true,
       comments: roots,
-    });
-  } catch (err) {
-    next(err);
-  }
-};
-
-// Get all comments with pagination (for admin)
-export const getAllComments = async (req, res, next) => {
-  try {
-    const { page = 1, limit = 20, type } = req.query;
-    const skip = (page - 1) * limit;
-    
-    const commentCollection = getComments();
-    const query = type ? { type } : {};
-    
-    const comments = await commentCollection
-      .find(query)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(parseInt(limit))
-      .toArray();
-      
-    const total = await commentCollection.countDocuments(query);
-    
-    res.json({
-      success: true,
-      comments,
-      pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        total,
-        pages: Math.ceil(total / limit)
-      }
     });
   } catch (err) {
     next(err);

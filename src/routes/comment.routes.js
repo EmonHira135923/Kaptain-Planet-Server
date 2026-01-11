@@ -4,29 +4,25 @@ import {
   addComment,
   replyToComment,
   getNestedCommentsByBlog,
-  deleteComment,
   getNestedCommentsByProject,
+  getNestedCommentsByTarget,
+  deleteComment,
 } from "../controllers/comment.controller.js";
 import { verifyToken } from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
 // PUBLIC ROUTES
-// Blog comments
-router.get("/blogs/:blogId/comments", getNestedCommentsByBlog);
+// Unified route for getting nested comments
+router.get("/:type/:targetId/comments", getNestedCommentsByTarget);
 
-// Project comments
+// Legacy routes for backward compatibility
+router.get("/blogs/:blogId/comments", getNestedCommentsByBlog);
 router.get("/projects/:projectId/comments", getNestedCommentsByProject);
 
 // AUTH ROUTES (User/Admin)
-// Add comment (for both blog and project)
 router.post("/comments", verifyToken, addComment);
-
-// Reply to comment
 router.post("/comments/reply", verifyToken, replyToComment);
-
-// Delete comment
 router.delete("/comments/:id", verifyToken, deleteComment);
-
 
 export default router;
