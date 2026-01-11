@@ -22,12 +22,13 @@ router.post(
 
 // Get all projects
 router.get("/all-project", getAllProjects);
+
+// Get a single project by _id
 router.get("/get-project/:id",verifyToken,getProjectById);
 
 router.get("/admin/all-project",verifyToken,verifyAdmin ,getAllProjects);
 router.get("/admin/get-single-project/:id",verifyToken,verifyAdmin,getProjectById);
 
-// Get a single project by _id
 
 // Update a project by _id
 router.put(
