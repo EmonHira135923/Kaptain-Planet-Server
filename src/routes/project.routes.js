@@ -13,10 +13,15 @@ const router = express.Router();
 
 // Create a new project
 router.post(
-  "/create-project",
+  "/admin/create-project",
   verifyToken,
   verifyAdmin,
-  upload.single("image"),
+  upload.fields([
+    { name: "image", maxCount: 1 },
+    { name: "image1", maxCount: 1 },
+    { name: "image2", maxCount: 1 },
+    { name: "image3", maxCount: 1 }
+  ]),
   createProject
 );
 
@@ -31,10 +36,15 @@ router.get("/get-project/:id",  getProjectById);
 
 // Update a project by _id
 router.put(
-  "/update-project/:id",
+  "/admin/update-project/:id",
   verifyToken,
   verifyAdmin,
-  upload.single("image"),
+  upload.fields([
+    { name: "image", maxCount: 1 },
+    { name: "image1", maxCount: 1 },
+    { name: "image2", maxCount: 1 },
+    { name: "image3", maxCount: 1 }
+  ]),
   updateProjectById
 );
 
