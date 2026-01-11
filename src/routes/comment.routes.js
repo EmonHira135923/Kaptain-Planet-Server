@@ -5,9 +5,7 @@ import {
   replyToComment,
   getNestedCommentsByBlog,
   deleteComment,
-  // New functions for projects
   getNestedCommentsByProject,
-  getCommentsByProject,
 } from "../controllers/comment.controller.js";
 import { verifyToken } from "../middlewares/auth.middleware.js";
 
@@ -29,7 +27,6 @@ router.post("/comments/reply", verifyToken, replyToComment);
 
 // Delete comment
 router.delete("/comments/:id", verifyToken, deleteComment);
-
 
 
 export default router;

@@ -74,46 +74,6 @@ export const addComment = async (req, res, next) => {
   }
 };
 
-// Get comments for blog
-export const getCommentsByBlog = async (req, res, next) => {
-  try {
-    const commentCollection = getComments();
-    const { blogId } = req.params;
-
-    const comments = await commentCollection
-      .find({
-        blogId: new ObjectId(blogId),
-        status: "approved",
-      })
-      .sort({ createdAt: -1 })
-      .toArray();
-
-    res.json({ success: true, comments });
-  } catch (err) {
-    next(err);
-  }
-};
-
-// Get comments for project
-export const getCommentsByProject = async (req, res, next) => {
-  try {
-    const commentCollection = getComments();
-    const { projectId } = req.params;
-
-    const comments = await commentCollection
-      .find({
-        projectId: new ObjectId(projectId),
-        status: "approved",
-      })
-      .sort({ createdAt: -1 })
-      .toArray();
-
-    res.json({ success: true, comments });
-  } catch (err) {
-    next(err);
-  }
-};
-
 export const deleteComment = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -198,6 +158,46 @@ export const replyToComment = async (req, res, next) => {
       success: true,
       message: "Reply added successfully",
     });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// Get comments for blog
+export const getCommentsByBlog = async (req, res, next) => {
+  try {
+    const commentCollection = getComments();
+    const { blogId } = req.params;
+
+    const comments = await commentCollection
+      .find({
+        blogId: new ObjectId(blogId),
+        status: "approved",
+      })
+      .sort({ createdAt: -1 })
+      .toArray();
+
+    res.json({ success: true, comments });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// Get comments for project
+export const getCommentsByProject = async (req, res, next) => {
+  try {
+    const commentCollection = getComments();
+    const { projectId } = req.params;
+
+    const comments = await commentCollection
+      .find({
+        projectId: new ObjectId(projectId),
+        status: "approved",
+      })
+      .sort({ createdAt: -1 })
+      .toArray();
+
+    res.json({ success: true, comments });
   } catch (err) {
     next(err);
   }
@@ -310,51 +310,6 @@ export const getAllComments = async (req, res, next) => {
         total,
         pages: Math.ceil(total / limit)
       }
-    });
-  } catch (err) {
-    next(err);
-  }
-};
-
-// Update comment status (for admin moderation)
-export const updateCommentStatus = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    const { status } = req.body;
-    
-    if (!['pending', 'approved', 'rejected'].includes(status)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid status"
-      });
-    }
-    
-    const commentCollection = getComments();
-    
-    const result = await commentCollection.updateOne(
-      { _id: new ObjectId(id) },
-      { 
-        $set: { 
-          status,
-          updatedAt: new Date(),
-          ...(req.user.role === 'admin' && {
-            moderatedBy: req.user._id,
-            moderatedAt: new Date()
-          })
-        }
-      }
-    );
-    
-    if (result.matchedCount === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "Comment not found"
-      });
-    }
-    
-    res.json({
-      success: true,
-      message: `Comment ${status} successfully`
     });
   } catch (err) {
     next(err);
