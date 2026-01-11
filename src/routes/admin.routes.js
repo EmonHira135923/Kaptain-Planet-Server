@@ -33,7 +33,7 @@ router.patch(
   "/admin/users/:id",
   verifyToken,
   verifyAdmin,
-  upload.single("image"),
+  upload,
   updateUserByAdmin
 );
 

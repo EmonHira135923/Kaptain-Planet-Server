@@ -16,12 +16,7 @@ router.post(
   "/admin/create-project",
   verifyToken,
   verifyAdmin,
-  upload.fields([
-    { name: "image", maxCount: 1 },
-    { name: "image1", maxCount: 1 },
-    { name: "image2", maxCount: 1 },
-    { name: "image3", maxCount: 1 }
-  ]),
+  upload,
   createProject
 );
 
@@ -39,12 +34,7 @@ router.put(
   "/admin/update-project/:id",
   verifyToken,
   verifyAdmin,
-  upload.fields([
-    { name: "image", maxCount: 1 },
-    { name: "image1", maxCount: 1 },
-    { name: "image2", maxCount: 1 },
-    { name: "image3", maxCount: 1 }
-  ]),
+  upload,
   updateProjectById
 );
 

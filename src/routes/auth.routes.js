@@ -18,7 +18,7 @@ const router = express.Router();
 // ========== AUTH ==========
 router.post(
   "/auth/register",
-  upload.single("image"),
+  upload,
   validateRegister,
   checkUniqueUser,
   CreateUserController

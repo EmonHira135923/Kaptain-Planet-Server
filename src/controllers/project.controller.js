@@ -19,10 +19,20 @@ const uploadFromBuffer = (buffer, folder = "projects") => {
   });
 };
 
+const mapFiles = (files) => {
+  const filesMap = {};
+  (files || []).forEach(file => {
+    filesMap[file.fieldname] = file;
+  });
+  return filesMap;
+};
+
 // Create a new project
 export const createProject = async (req, res) => {
   try {
     const projectCollection = getProjects();
+    const files = mapFiles(req.files);
+
     const {
       id,
       title,
@@ -34,12 +44,11 @@ export const createProject = async (req, res) => {
       category
     } = req.body;
 
-    // Required fields validation
-    if (!title || !req.files?.image || !description || !quote || !location || !category) {
+    if (!title || !files['image'] || !description || !quote || !location || !category) {
       return res.status(400).json({ message: "Required fields are missing" });
     }
 
-    // Check for duplicate title
+    // Check duplicate title
     const existingProject = await projectCollection.findOne({ title });
     if (existingProject) {
       return res.status(409).json({ message: "Project title already exists" });
@@ -50,16 +59,16 @@ export const createProject = async (req, res) => {
 
     // Upload images to Cloudinary
     const imageUploads = await Promise.all([
-      uploadFromBuffer(req.files['image'][0].buffer),
-      req.files['image1'] ? uploadFromBuffer(req.files['image1'][0].buffer) : null,
-      req.files['image2'] ? uploadFromBuffer(req.files['image2'][0].buffer) : null,
-      req.files['image3'] ? uploadFromBuffer(req.files['image3'][0].buffer) : null
+      uploadFromBuffer(files['image'].buffer),
+      files['image1'] ? uploadFromBuffer(files['image1'].buffer) : null,
+      files['image2'] ? uploadFromBuffer(files['image2'].buffer) : null,
+      files['image3'] ? uploadFromBuffer(files['image3'].buffer) : null
     ]);
 
     const projectData = {
       id,
       title,
-      slug,           // SEO-friendly slug
+      slug,
       description,
       quote,
       content_description1,
@@ -75,6 +84,7 @@ export const createProject = async (req, res) => {
 
     const result = await projectCollection.insertOne(projectData);
     res.status(201).json({ message: "Project created successfully", data: result });
+
   } catch (error) {
     console.error("Error creating project:", error);
     res.status(500).json({ message: "Failed to create project", error: error.message });
@@ -123,6 +133,7 @@ export const updateProjectById = async (req, res) => {
       return res.status(400).json({ message: "Invalid project ID" });
     }
 
+    const files = mapFiles(req.files);
     const {
       title,
       description,
@@ -135,10 +146,10 @@ export const updateProjectById = async (req, res) => {
 
     // Upload new images if provided
     const imageUploads = await Promise.all([
-      req.files?.image ? uploadFromBuffer(req.files.image[0].buffer) : null,
-      req.files?.image1 ? uploadFromBuffer(req.files.image1[0].buffer) : null,
-      req.files?.image2 ? uploadFromBuffer(req.files.image2[0].buffer) : null,
-      req.files?.image3 ? uploadFromBuffer(req.files.image3[0].buffer) : null
+      files['image'] ? uploadFromBuffer(files['image'].buffer) : null,
+      files['image1'] ? uploadFromBuffer(files['image1'].buffer) : null,
+      files['image2'] ? uploadFromBuffer(files['image2'].buffer) : null,
+      files['image3'] ? uploadFromBuffer(files['image3'].buffer) : null
     ]);
 
     const updateData = {
@@ -177,6 +188,7 @@ export const updateProjectById = async (req, res) => {
     if (result.matchedCount === 0) return res.status(404).json({ message: "Project not found" });
 
     res.status(200).json({ message: "Project updated successfully", data: result });
+
   } catch (error) {
     console.error("Error updating project:", error);
     res.status(500).json({ message: "Failed to update project", error: error.message });

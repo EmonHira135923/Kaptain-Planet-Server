@@ -21,7 +21,7 @@ router.get(
 router.patch(
   "/users/me",
   verifyToken,
-  upload.single("image"),
+  upload,
   updateMyProfile
 );
 
