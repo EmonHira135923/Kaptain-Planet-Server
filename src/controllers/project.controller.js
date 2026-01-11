@@ -66,9 +66,7 @@ export const createProject = async (req, res) => {
     ]);
 
     const projectData = {
-      id,
       title,
-      slug,
       description,
       quote,
       content_description1,
