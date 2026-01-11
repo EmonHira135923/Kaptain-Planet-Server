@@ -21,10 +21,10 @@ router.post(
 );
 
 // Get all projects
-router.get("/all-project", verifyToken, getAllProjects);
+router.get("/all-project", getAllProjects);
 
 // Get a single project by _id
-router.get("/get-project/:id", verifyToken, getProjectById);
+router.get("/get-project/:id",  getProjectById);
 
 // Update a project by _id
 router.put(
