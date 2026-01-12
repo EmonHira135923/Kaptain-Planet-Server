@@ -6,7 +6,7 @@ import { createComment } from "../models/comment.schema.js";
 // Add comment for both blog and project
 export const addComment = async (req, res, next) => {
   try {
-    const { blogId, projectId, targetId, collection, comment } = req.body;
+    const { blogId, projectId, targetId, collection, slug, comment } = req.body;
 
     if (!comment) {
       return res.status(400).json({
@@ -15,14 +15,28 @@ export const addComment = async (req, res, next) => {
       });
     }
 
-    // Check if target exists
-    if (blogId) {
-      // Check blog exists & published
+    let blogObjectId = null;
+    let projectObjectId = null;
+    let actualCollection = collection;
+
+    // Handle blog comments - accept either blogId or slug
+    if (blogId || slug) {
       const postCollection = getPosts();
-      const blog = await postCollection.findOne({
-        _id: new ObjectId(blogId),
-        status: "published",
-      });
+      let blog;
+      
+      if (blogId) {
+        // Find by ID
+        blog = await postCollection.findOne({
+          _id: new ObjectId(blogId),
+          status: "published",
+        });
+      } else if (slug) {
+        // Find by slug
+        blog = await postCollection.findOne({
+          slug: slug,
+          status: "published",
+        });
+      }
 
       if (!blog) {
         return res.status(404).json({
@@ -30,8 +44,12 @@ export const addComment = async (req, res, next) => {
           message: "Blog not found",
         });
       }
+      
+      blogObjectId = blog._id;
+      actualCollection = 'blog';
+      
     } else if (projectId) {
-      // Check project exists
+      // Handle project comments
       const projectCollection = getProjects();
       const project = await projectCollection.findOne({
         _id: new ObjectId(projectId),
@@ -43,16 +61,12 @@ export const addComment = async (req, res, next) => {
           message: "Project not found",
         });
       }
-    } else {
-      // If using targetId and collection
-      if (!targetId || !collection) {
-        return res.status(400).json({
-          success: false,
-          message: "Either blogId or projectId is required",
-        });
-      }
       
-      // Validate collection type
+      projectObjectId = new ObjectId(projectId);
+      actualCollection = 'project';
+      
+    } else if (targetId && collection) {
+      // Legacy support
       if (!['blog', 'project'].includes(collection)) {
         return res.status(400).json({
           success: false,
@@ -60,7 +74,6 @@ export const addComment = async (req, res, next) => {
         });
       }
       
-      // Check if target exists based on collection
       if (collection === 'blog') {
         const postCollection = getPosts();
         const blog = await postCollection.findOne({
@@ -74,28 +87,30 @@ export const addComment = async (req, res, next) => {
             message: "Blog not found",
           });
         }
-      } else if (collection === 'project') {
-        const projectCollection = getProjects();
-        const project = await projectCollection.findOne({
-          _id: new ObjectId(targetId),
-        });
-
-        if (!project) {
-          return res.status(404).json({
-            success: false,
-            message: "Project not found",
-          });
-        }
+        blogObjectId = new ObjectId(targetId);
+      } else {
+        projectObjectId = new ObjectId(targetId);
       }
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: "Either blogId, projectId, or slug is required",
+      });
     }
 
     const commentCollection = getComments();
 
     const commentData = createComment({
-      ...(blogId && { blogId: new ObjectId(blogId) }),
-      ...(projectId && { projectId: new ObjectId(projectId) }),
-      ...(targetId && { targetId: new ObjectId(targetId) }),
-      ...(collection && { collection }),
+      ...(blogObjectId && { 
+        blogId: blogObjectId,
+        targetId: blogObjectId,
+        collection: 'blog'
+      }),
+      ...(projectObjectId && { 
+        projectId: projectObjectId,
+        targetId: projectObjectId,
+        collection: 'project'
+      }),
       userId: req.user._id,
       userName: req.user.name,
       userRole: req.user.role,
@@ -113,54 +128,7 @@ export const addComment = async (req, res, next) => {
   }
 };
 
-// Unified function for getting nested comments
-export const getNestedCommentsByTarget = async (req, res, next) => {
-  try {
-    const { targetId, type } = req.params;
-    
-    if (!['blog', 'project'].includes(type)) {
-      return res.status(400).json({
-        success: false,
-        message: "Type must be 'blog' or 'project'",
-      });
-    }
 
-    const commentCollection = getComments();
-
-    const comments = await commentCollection
-      .find({
-        targetId: new ObjectId(targetId),
-        collection: type,
-        status: "approved",
-      })
-      .sort({ createdAt: 1 })
-      .toArray();
-
-    // Build tree
-    const map = {};
-    const roots = [];
-
-    comments.forEach((c) => {
-      c.replies = [];
-      map[c._id] = c;
-    });
-
-    comments.forEach((c) => {
-      if (c.parentId) {
-        map[c.parentId]?.replies.push(c);
-      } else {
-        roots.push(c);
-      }
-    });
-
-    res.json({
-      success: true,
-      comments: roots,
-    });
-  } catch (err) {
-    next(err);
-  }
-};
 
 export const deleteComment = async (req, res, next) => {
   try {
@@ -197,9 +165,10 @@ export const deleteComment = async (req, res, next) => {
   }
 };
 
+// Update replyToComment similarly
 export const replyToComment = async (req, res, next) => {
   try {
-    const { blogId, projectId, targetId, collection, parentId, comment } = req.body;
+    const { blogId, projectId, slug, parentId, comment } = req.body;
 
     if (!comment || !parentId) {
       return res.status(400).json({
@@ -222,11 +191,49 @@ export const replyToComment = async (req, res, next) => {
       });
     }
 
+    let blogObjectId = null;
+    let projectObjectId = null;
+
+    // Handle blog replies
+    if (blogId || slug) {
+      const postCollection = getPosts();
+      let blog;
+      
+      if (blogId) {
+        blog = await postCollection.findOne({
+          _id: new ObjectId(blogId),
+          status: "published",
+        });
+      } else if (slug) {
+        blog = await postCollection.findOne({
+          slug: slug,
+          status: "published",
+        });
+      }
+
+      if (!blog) {
+        return res.status(404).json({
+          success: false,
+          message: "Blog not found",
+        });
+      }
+      
+      blogObjectId = blog._id;
+    } else if (projectId) {
+      projectObjectId = new ObjectId(projectId);
+    }
+
     const replyData = createComment({
-      ...(blogId && { blogId: new ObjectId(blogId) }),
-      ...(projectId && { projectId: new ObjectId(projectId) }),
-      ...(targetId && { targetId: new ObjectId(targetId) }),
-      ...(collection && { collection }),
+      ...(blogObjectId && { 
+        blogId: blogObjectId,
+        targetId: blogObjectId,
+        collection: 'blog'
+      }),
+      ...(projectObjectId && { 
+        projectId: projectObjectId,
+        targetId: projectObjectId,
+        collection: 'project'
+      }),
       userId: req.user._id,
       userName: req.user.name,
       userRole: req.user.role,
@@ -246,15 +253,34 @@ export const replyToComment = async (req, res, next) => {
 };
 
 // For backward compatibility
+// For backward compatibility - get comments by blog slug
 export const getNestedCommentsByBlog = async (req, res, next) => {
   try {
-    const { blogId } = req.params;
+    const { slug } = req.params;
     const commentCollection = getComments();
+    const postCollection = getPosts();
 
+    // First, find the blog by slug to get its ID
+    const blog = await postCollection.findOne({
+      slug: slug,
+      status: "published",
+    });
+
+    if (!blog) {
+      return res.status(404).json({
+        success: false,
+        message: "Blog not found",
+      });
+    }
+
+    // Now find comments using the blog's ID
+    // Check both possible field names (blogId and targetId) for backward compatibility
     const comments = await commentCollection
       .find({
-        targetId: new ObjectId(blogId),
-        collection: 'blog',
+        $or: [
+          { blogId: blog._id },
+          { targetId: blog._id, collection: 'blog' }
+        ],
         status: "approved",
       })
       .sort({ createdAt: 1 })

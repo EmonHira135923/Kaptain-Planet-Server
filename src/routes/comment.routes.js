@@ -5,19 +5,15 @@ import {
   replyToComment,
   getNestedCommentsByBlog,
   getNestedCommentsByProject,
-  getNestedCommentsByTarget,
   deleteComment,
 } from "../controllers/comment.controller.js";
 import { verifyToken } from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
-// PUBLIC ROUTES
-// Unified route for getting nested comments
-router.get("/:type/:targetId/comments", getNestedCommentsByTarget);
 
 // Legacy routes for backward compatibility
-router.get("/blogs/:blogId/comments", getNestedCommentsByBlog);
+router.get("/blogs/:slug/comments", getNestedCommentsByBlog);
 router.get("/projects/:projectId/comments", getNestedCommentsByProject);
 
 // AUTH ROUTES (User/Admin)
