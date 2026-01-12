@@ -8,6 +8,7 @@ import {
   getBlogBySlug,
   getAllBlogsAdmin,
   deleteBlog,
+  getBlogByIdAdmin,
 } from "../controllers/blog.controller.js";
 import { verifyAdmin, verifyToken } from "../middlewares/auth.middleware.js";
 import { validateBlogCreate } from "../middlewares/role.middleware.js";
@@ -35,6 +36,14 @@ router.patch(
   upload,
   validateBlogCreate,
   updateBlog
+);
+
+// Get single blog by ID
+router.get(
+  "/admin/blogs/:id",
+  verifyToken,
+  verifyAdmin,
+  getBlogByIdAdmin
 );
 
 router.patch(

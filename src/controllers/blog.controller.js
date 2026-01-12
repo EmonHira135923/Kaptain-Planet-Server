@@ -91,6 +91,28 @@ export const createBlog = async (req, res, next) => {
   }
 };
 
+
+// ADMIN: get blog by ID
+export const getBlogByIdAdmin = async (req, res, next) => {
+  try {
+    const postCollection = getPosts();
+    const { id } = req.params;
+
+    const blog = await postCollection.findOne({ _id: new ObjectId(id) });
+
+    if (!blog) {
+      return res.status(404).json({
+        success: false,
+        message: "Blog not found",
+      });
+    }
+
+    res.json({ success: true, blog });
+  } catch (err) {
+    next(err);
+  }
+};
+
 /* ================= UPDATE BLOG (ADMIN) ================= */
 export const updateBlog = async (req, res, next) => {
   try {
