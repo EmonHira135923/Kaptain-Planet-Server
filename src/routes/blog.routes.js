@@ -7,6 +7,7 @@ import {
   getPublishedBlogs,
   getBlogBySlug,
   getAllBlogsAdmin,
+  deleteBlog,
 } from "../controllers/blog.controller.js";
 import { verifyAdmin, verifyToken } from "../middlewares/auth.middleware.js";
 import { validateBlogCreate } from "../middlewares/role.middleware.js";
@@ -48,6 +49,14 @@ router.get(
   verifyToken,
   verifyAdmin,
   getAllBlogsAdmin
+);
+
+
+router.delete(
+  "/admin/blogs/:id",
+  verifyToken,
+  verifyAdmin,
+  deleteBlog
 );
 
 export default router;
