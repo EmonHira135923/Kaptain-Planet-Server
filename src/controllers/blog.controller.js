@@ -278,6 +278,37 @@ export const getPublishedBlogs = async (req, res, next) => {
   }
 };
 
+/* ================= DELETE BLOG (ADMIN) ================= */
+export const deleteBlog = async (req, res, next) => {
+  try {
+    const postCollection = getPosts();
+    const { id } = req.params;
+
+    const blog = await postCollection.findOne({ _id: new ObjectId(id) });
+
+    if (!blog) {
+      return res.status(404).json({
+        success: false,
+        message: "Blog not found",
+      });
+    }
+
+    // Delete cover image from cloudinary
+    if (blog.coverImage?.public_id) {
+      await cloudinary.uploader.destroy(blog.coverImage.public_id);
+    }
+
+    await postCollection.deleteOne({ _id: blog._id });
+
+    res.json({
+      success: true,
+      message: "Blog deleted successfully",
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 
 
 
