@@ -8,6 +8,7 @@ import blog from "../routes/blog.routes.js";
 import projectStart from "../routes/startProject.routes.js";
 import comments from "../routes/comment.routes.js";
 import project from "../routes/project.routes.js";
+import image_corner from "../routes/imageCorner.routes.js";
 
 const app = express();
 
@@ -51,9 +52,11 @@ app.use("/api", blog);
 // Comments
 app.use("/api", comments);
 
-
 // Project
 app.use("/api", project);
+
+// ImageCorner
+app.use("/api",image_corner);
 
 // ================= GLOBAL ERROR HANDLER =================
 app.use((err, req, res, next) => {
