@@ -15,9 +15,8 @@ const app = express();
 // ================= MIDDLEWARES =================
 const corsConfig = {
   origin: [
-    "http://localhost:5173",
-    "https://kaptain-planet-client.vercel.app",
-    "https://amazing-marigold-1c9794.netlify.app",
+    `${process.env.LOCAL_DOMAIN}`,
+    `${process.env.SITE_DOMAIN}`,
   ],
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
