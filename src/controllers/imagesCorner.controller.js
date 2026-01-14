@@ -21,6 +21,21 @@ const uploadToCloudinary = (buffer) => {
   });
 };
 
+export const getAllImages = async (req, res) => {
+  try {
+    const db = getDb();
+    const collection = db.collection("imageCollection");
+
+    const images = await collection.find({}).sort({ created_at: 1 }).toArray();
+
+    res.json({ images });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Failed to fetch images" });
+  }
+};
+
+
 // ---------------- GET all images for a project ----------------
 export const getProjectImages = async (req, res) => {
   try {
