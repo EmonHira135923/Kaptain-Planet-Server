@@ -2,6 +2,7 @@ import multer from "multer";
 import streamifier from "streamifier";
 import cloudinary from "../config/cloudinary.js";
 import { getImage } from "../config/db.js";
+import { ObjectId } from "mongodb";
 
 // ---------------- Multer ----------------
 export const upload = multer({
@@ -42,6 +43,32 @@ export const getProjectImages = async (req, res) => {
   }
 };
 
+// Get images by id 
+export const getImageById = async (req, res) => {
+  try {
+    const imageCollection = getImage();
+    const { id } = req.params;
+
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).send({ message: "Invalid image ID",success:false });
+    }
+
+    const image = await imageCollection.findOne({ _id: new ObjectId(id) });
+
+    if (!image) {
+      return res.status(404).send({ message: "Image not found",success:false });
+    }
+
+    res.status(200).send({ message:"Give your image",
+      success:false,
+      image });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send({ message: "Failed to fetch image",success:false,err:err.message });
+  }
+};
+
+
 // ---------------- POST upload images (max 10 per upload) ----------------
 export const uploadProjectImages = async (req, res) => {
   try {
@@ -70,5 +97,65 @@ export const uploadProjectImages = async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).send({ message: "Upload failed",success:false,err:err.message });
+  }
+};
+
+// ---------------- PATCH replace single image ----------------
+export const updateProjectImage = async (req, res) => {
+  try {
+    const imageCollection = getImage();
+    const { id } = req.params;
+    if (!ObjectId.isValid(id)) return res.status(400).json({ message: "Invalid image ID" });
+
+    const image = await imageCollection.findOne({ _id: new ObjectId(id) });
+    if (!image) return res.status(404).json({ message: "Image not found" });
+    if (!req.file) return res.status(400).json({ message: "No file uploaded" });
+
+    // upload new file
+    const result = await uploadToCloudinary(req.file.buffer);
+
+    // delete old image
+    await cloudinary.uploader.destroy(image.public_id);
+
+    // update DB
+    await imageCollection.updateOne(
+      { _id: new ObjectId(id) },
+      { $set: {
+          url: result.secure_url,
+          public_id: result.public_id,
+          updated_at: new Date()
+        }
+      }
+    );
+
+    res.json({ success: true, image: { ...image, url: result.secure_url, public_id: result.public_id, updated_at: new Date() } });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Update failed" });
+  }
+};
+
+
+// ---------------- DELETE single image ----------------
+export const deleteProjectImage = async (req, res) => {
+  try {
+    const imageCollection = getImage();
+    const { id } = req.params;
+
+    if (!ObjectId.isValid(id)) return res.status(400).json({ message: "Invalid image ID" });
+
+    const image = await imageCollection.findOne({ _id: new ObjectId(id) });
+    if (!image) return res.status(404).json({ message: "Image not found" });
+
+    // delete from Cloudinary
+    await cloudinary.uploader.destroy(image.public_id);
+
+    // delete from DB
+    await imageCollection.deleteOne({ _id: new ObjectId(id) });
+
+    res.json({ success: true, message: "Image deleted" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Delete failed" });
   }
 };
