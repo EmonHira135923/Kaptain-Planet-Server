@@ -23,15 +23,19 @@ const uploadToCloudinary = (buffer) => {
 
 export const getAllImages = async (req, res) => {
   try {
-    const db = getDb();
-    const collection = db.collection("imageCollection");
+    const imageCollection = getImage();
+    const images = await imageCollection.find({}).sort({ created_at: 1 }).toArray();
 
-    const images = await collection.find({}).sort({ created_at: 1 }).toArray();
-
-    res.json({ images });
+    res.status(200).send({
+        message:"Your All Images Here.",
+        success:true,
+         images 
+        });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Failed to fetch images" });
+    res.status(500).send({ message: "Failed to fetch images",
+        success:false,
+        err:err.message
+     });
   }
 };
 
@@ -45,12 +49,11 @@ export const getProjectImages = async (req, res) => {
 
     const images = await imageCollection.find({ project_id: projectId }).sort({ created_at: 1 }).toArray();
     res.status(200).send({
-        message:"Your All Images Here.",
+        message:"Project Images Here.",
         success:true,
          images 
         });
   } catch (err) {
-    console.error(err);
     res.status(500).send({ message: "Failed to fetch images",
         success:false,
         err:err.message
@@ -78,7 +81,6 @@ export const getImageById = async (req, res) => {
       success:false,
       image });
   } catch (err) {
-    console.error(err);
     res.status(500).send({ message: "Failed to fetch image",success:false,err:err.message });
   }
 };
@@ -110,7 +112,6 @@ export const uploadProjectImages = async (req, res) => {
         message:"images created successfully",
         success: true, images: saved });
   } catch (err) {
-    console.error(err);
     res.status(500).send({ message: "Upload failed",success:false,err:err.message });
   }
 };
@@ -143,10 +144,12 @@ export const updateProjectImage = async (req, res) => {
       }
     );
 
-    res.json({ success: true, image: { ...image, url: result.secure_url, public_id: result.public_id, updated_at: new Date() } });
+    res.status(200).send({ success: true, image: { ...image, url: result.secure_url, public_id: result.public_id, updated_at: new Date() } });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Update failed" });
+    res.status(500).send({ message: "Update Failed",
+        success:false,
+        err:err.message
+     });
   }
 };
 
@@ -166,11 +169,13 @@ export const deleteProjectImage = async (req, res) => {
     await cloudinary.uploader.destroy(image.public_id);
 
     // delete from DB
-    await imageCollection.deleteOne({ _id: new ObjectId(id) });
+   const result =  await imageCollection.deleteOne({ _id: new ObjectId(id) });
 
-    res.json({ success: true, message: "Image deleted" });
+    res.status(200).send({ success: true, message: "Image deleted",result });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Delete failed" });
+    res.status(500).send({ message: "Failed to images deleted",
+        success:false,
+        err:err.message
+     });
   }
 };
