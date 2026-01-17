@@ -8,7 +8,7 @@ const router = express.Router();
 
 
 
-router.get("/projects/:projectId/images",verifyToken, getProjectImages);
+router.get("/projects/:projectId/images", getProjectImages);
 
 
 // GET all images of a project
