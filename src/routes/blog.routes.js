@@ -20,7 +20,7 @@ router.get("/blogs", getPublishedBlogs);
 // router.get("/blogs/:slug",verifyToken, getBlogBySlug);
 router.get("/blogs/:slug", getBlogBySlug);
 
-// ADMIN
+// ADMINg
 router.post(
   "/admin/blogs",
   verifyToken,
