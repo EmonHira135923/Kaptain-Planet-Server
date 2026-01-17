@@ -45,8 +45,6 @@ export const getProjectImages = async (req, res) => {
   try {
     const { projectId } = req.params;
     const imageCollection = getImage();
-    // console.log("Project",projectId)
-
     const images = await imageCollection.find({ project_id: projectId }).sort({ created_at: 1 }).toArray();
     res.status(200).send({
         message:"Project Images Here.",

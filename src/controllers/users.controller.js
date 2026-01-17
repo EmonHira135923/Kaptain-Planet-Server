@@ -47,6 +47,7 @@ export const updateMyProfile = async (req, res) => {
       return res.status(401).json({ success: false, message: "Unauthorized user" });
     }
 
+
     const user = await userCollection.findOne({ _id: new ObjectId(userId) });
 
     let updateData = { updatedAt: new Date() };
@@ -70,14 +71,15 @@ export const updateMyProfile = async (req, res) => {
       return res.status(400).json({ success: false, message: "Nothing to update" });
     }
 
-    await userCollection.updateOne(
+    const result = await userCollection.updateOne(
       { _id: new ObjectId(userId) },
       { $set: updateData }
     );
 
-    res.json({ success: true, message: "Profile updated" });
+
+
+    res.json({ success: true, message: "Profile updated", result });
   } catch (error) {
-    console.error("UPDATE PROFILE ERROR:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 };

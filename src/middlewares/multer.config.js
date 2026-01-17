@@ -5,10 +5,7 @@ const storage = multer.memoryStorage();
 
 const upload = multer({
   storage,
-  limits: {
-    fileSize: 10 * 1024 * 1024, // 2MB
-  },
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
 });
 
-// Accept any files instead of strict fields
-export default upload.any();
+export default upload; // <-- export the Multer instance, not upload.any()

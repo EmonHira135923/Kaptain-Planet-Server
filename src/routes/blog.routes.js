@@ -24,7 +24,7 @@ router.post(
   "/admin/blogs",
   verifyToken,
   verifyAdmin,
-  upload,
+  upload.any("image"),
   validateBlogCreate,
   createBlog
 );
@@ -33,7 +33,7 @@ router.patch(
   "/admin/blogs/:id",
   verifyToken,
   verifyAdmin,
-  upload,
+  upload.single("image"),
   validateBlogCreate,
   updateBlog
 );

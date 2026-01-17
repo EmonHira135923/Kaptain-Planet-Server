@@ -32,7 +32,6 @@ export const createProject = async (req, res) => {
   try {
     const projectCollection = getProjects();
     const files = mapFiles(req.files);
-
     const {
       title,
       description,
@@ -80,7 +79,6 @@ export const createProject = async (req, res) => {
     res.status(201).json({ message: "Project created successfully", data: result });
 
   } catch (error) {
-    console.error("Error creating project:", error);
     res.status(500).json({ message: "Failed to create project", error: error.message });
   }
 };
@@ -92,7 +90,6 @@ export const getAllProjects = async (req, res) => {
     const projects = await projectCollection.find({}).toArray();
     res.status(200).json(projects);
   } catch (error) {
-    console.error("Error fetching projects:", error);
     res.status(500).json({ message: "Failed to fetch projects", error: error.message });
   }
 };
@@ -112,7 +109,6 @@ export const getProjectById = async (req, res) => {
 
     res.status(200).json(project);
   } catch (error) {
-    console.error("Error fetching project:", error);
     res.status(500).json({ message: "Failed to fetch project", error: error.message });
   }
 };
@@ -184,7 +180,6 @@ export const updateProjectById = async (req, res) => {
     res.status(200).json({ message: "Project updated successfully", data: result });
 
   } catch (error) {
-    console.error("Error updating project:", error);
     res.status(500).json({ message: "Failed to update project", error: error.message });
   }
 };
@@ -205,7 +200,6 @@ export const deleteProjectById = async (req, res) => {
 
     res.status(200).json({ message: "Project deleted successfully" });
   } catch (error) {
-    console.error("Error deleting project:", error);
     res.status(500).json({ message: "Failed to delete project", error: error.message });
   }
 };
@@ -221,7 +215,6 @@ export const getProjectBySlug = async (req, res) => {
 
     res.status(200).json(project);
   } catch (error) {
-    console.error("Error fetching project by slug:", error);
     res.status(500).json({ message: "Failed to fetch project", error: error.message });
   }
 };
@@ -235,7 +228,6 @@ export const getProjectsByCategory = async (req, res) => {
     const projects = await projectCollection.find({ category }).toArray();
     res.status(200).json(projects);
   } catch (error) {
-    console.error("Error fetching projects by category:", error);
     res.status(500).json({ message: "Failed to fetch projects", error: error.message });
   }
 };

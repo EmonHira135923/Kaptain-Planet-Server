@@ -196,7 +196,6 @@ export const deleteUserByAdmin = async (req, res) => {
       message: "User deleted successfully",
     });
   } catch (err) {
-    console.error(err);
     res.status(500).json({
       success: false,
       message: "Admin delete failed",

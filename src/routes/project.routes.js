@@ -16,7 +16,7 @@ router.post(
   "/admin/create-project",
   verifyToken,
   verifyAdmin,
-  upload,
+  upload.any("image"),
   createProject
 );
 
@@ -35,7 +35,7 @@ router.put(
   "/admin/update-project/:id",
   verifyToken,
   verifyAdmin,
-  upload,
+  upload.single("image"),
   updateProjectById
 );
 

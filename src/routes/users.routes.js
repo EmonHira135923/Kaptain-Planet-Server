@@ -1,10 +1,10 @@
 import express from "express";
-import upload from "../middlewares/multer.config.js";
 import {
   getMyProfile,
   updateMyProfile
 } from "../controllers/users.controller.js";
 import { verifyToken, verifyUser } from "../middlewares/auth.middleware.js";
+import upload from "../middlewares/multer.config.js";
 
 const router = express.Router();
 
@@ -21,7 +21,7 @@ router.get(
 router.patch(
   "/users/me",
   verifyToken,
-  upload,
+  upload.single("image"),
   updateMyProfile
 );
 
