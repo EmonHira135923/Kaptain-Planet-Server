@@ -83,19 +83,19 @@ export const createProject = async (req, res) => {
   }
 };
 
-// Get all projects
+// Get all projects - Updated version
 export const getAllProjects = async (req, res) => {
     try {
         const projectCollection = getProjects();
         
-        // Extract query parameters from frontend
+        // Extract query parameters from frontend - Match frontend state names
         const { 
-            searchTerm = '',        // matches frontend searchTerm state
-            categoryFilter = 'all', // matches frontend categoryFilter state
-            dateSort = 'newest',    // matches frontend dateSort state
-            page = 1,               // current page
-            limit = 10              // items per page
+            filter = 'all',        // matches frontend filter state (not categoryFilter)
+            searchTerm = '',       // matches frontend searchTerm state
+            page = 1,              // current page for pagination
+            limit = 6              // items per page (matches initial visibleProjects)
         } = req.query;
+        
         // Build MongoDB query object
         const query = {};
 
@@ -112,18 +112,14 @@ export const getAllProjects = async (req, res) => {
             ];
         }
 
-        // Category filter
-        if (categoryFilter && categoryFilter !== 'all') {
-            query.category = { $regex: new RegExp(`^${categoryFilter}$`, 'i') };
+        // Category filter - Match frontend filter values
+        if (filter && filter !== 'all') {
+            // Assuming your location field is named 'location' not 'category'
+            query.location = { $regex: new RegExp(`^${filter}$`, 'i') };
         }
 
-        // Sort option
-        let sortOption = {};
-        if (dateSort === 'oldest') {
-            sortOption.date = 1; // ascending (oldest first)
-        } else {
-            sortOption.date = -1; // descending (newest first - default)
-        }
+        // Sort option - Always show newest first
+        const sortOption = { date: -1 };
 
         // Pagination
         const pageNumber = parseInt(page);
