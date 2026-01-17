@@ -17,7 +17,8 @@ const router = express.Router();
 
 // PUBLIC
 router.get("/blogs", getPublishedBlogs);
-router.get("/blogs/:slug",verifyToken, getBlogBySlug);
+// router.get("/blogs/:slug",verifyToken, getBlogBySlug);
+router.get("/blogs/:slug", getBlogBySlug);
 
 // ADMIN
 router.post(
