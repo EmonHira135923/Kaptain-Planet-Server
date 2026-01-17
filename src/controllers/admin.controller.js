@@ -8,21 +8,78 @@ export const getAllUsers = async (req, res) => {
   try {
     const userCollection = getUsers();
 
+    // Query params থেকে filter values নাও
+    const { 
+      search, 
+      page = 1, 
+      limit = 10,
+      sortBy = 'createdAt',
+      sortOrder = 'desc'
+    } = req.query;
+
+    // MongoDB query তৈরি করা
+    let query = { role: "user" }; // শুধুমাত্র regular users
+
+    // Search filter
+    if (search && search.trim() !== "") {
+      query.$or = [
+        { name: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
+        { phone: { $regex: search, $options: "i" } },
+        { _id: { $regex: search, $options: "i" } }
+      ];
+    }
+
+    // Sort options
+    const sortOptions = {};
+    const sortField = sortBy || 'createdAt';
+    const order = sortOrder === 'asc' ? 1 : -1;
+    sortOptions[sortField] = order;
+
+    // Pagination
+    const pageNum = parseInt(page);
+    const limitNum = parseInt(limit);
+    const skip = (pageNum - 1) * limitNum;
+
+    // Total count (filtered)
+    const totalUsers = await userCollection.countDocuments(query);
+
+    // Fetch users with pagination and sorting
     const users = await userCollection
-      .find({}, { projection: { password: 0 } })
+      .find(query, { projection: { password: 0 } })
+      .sort(sortOptions)
+      .skip(skip)
+      .limit(limitNum)
       .toArray();
+
+    // Calculate pagination info
+    const totalPages = Math.ceil(totalUsers / limitNum);
+    const hasNextPage = pageNum < totalPages;
+    const hasPrevPage = pageNum > 1;
 
     res.status(200).json({
       success: true,
       users,
+      pagination: {
+        currentPage: pageNum,
+        totalPages,
+        totalUsers,
+        usersPerPage: limitNum,
+        hasNextPage,
+        hasPrevPage,
+        nextPage: hasNextPage ? pageNum + 1 : null,
+        prevPage: hasPrevPage ? pageNum - 1 : null
+      }
     });
   } catch (err) {
     res.status(500).json({
       success: false,
       message: "Failed to fetch users",
+      error: err.message
     });
   }
 };
+
 
 // ================= GET SINGLE USER (ADMIN) =================
 export const getUserById = async (req, res) => {

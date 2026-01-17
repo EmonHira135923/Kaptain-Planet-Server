@@ -85,13 +85,80 @@ export const createProject = async (req, res) => {
 
 // Get all projects
 export const getAllProjects = async (req, res) => {
-  try {
-    const projectCollection = getProjects();
-    const projects = await projectCollection.find({}).toArray();
-    res.status(200).json(projects);
-  } catch (error) {
-    res.status(500).json({ message: "Failed to fetch projects", error: error.message });
-  }
+    try {
+        const projectCollection = getProjects();
+        
+        // Extract query parameters from frontend
+        const { 
+            searchTerm = '',        // matches frontend searchTerm state
+            categoryFilter = 'all', // matches frontend categoryFilter state
+            dateSort = 'newest',    // matches frontend dateSort state
+            page = 1,               // current page
+            limit = 10              // items per page
+        } = req.query;
+        // Build MongoDB query object
+        const query = {};
+
+        // Search across multiple fields
+        if (searchTerm && searchTerm.trim() !== '') {
+            const searchRegex = new RegExp(searchTerm.trim(), 'i');
+            query.$or = [
+                { title: searchRegex },
+                { description: searchRegex },
+                { location: searchRegex },
+                { content_description1: searchRegex },
+                { content_description2: searchRegex },
+                { quote: searchRegex }
+            ];
+        }
+
+        // Category filter
+        if (categoryFilter && categoryFilter !== 'all') {
+            query.category = { $regex: new RegExp(`^${categoryFilter}$`, 'i') };
+        }
+
+        // Sort option
+        let sortOption = {};
+        if (dateSort === 'oldest') {
+            sortOption.date = 1; // ascending (oldest first)
+        } else {
+            sortOption.date = -1; // descending (newest first - default)
+        }
+
+        // Pagination
+        const pageNumber = parseInt(page);
+        const limitNumber = parseInt(limit);
+        const skip = (pageNumber - 1) * limitNumber;
+
+        // Get total count
+        const totalProjects = await projectCollection.countDocuments(query);
+
+        // Get filtered data with pagination
+        const projects = await projectCollection
+            .find(query)
+            .sort(sortOption)
+            .skip(skip)
+            .limit(limitNumber)
+            .toArray();
+
+        // Send response
+        res.status(200).json({
+            success: true,
+            data: projects,
+            total: totalProjects,
+            currentPage: pageNumber,
+            totalPages: Math.ceil(totalProjects / limitNumber) || 1,
+            hasNextPage: pageNumber < Math.ceil(totalProjects / limitNumber),
+            hasPrevPage: pageNumber > 1
+        });
+
+    } catch (error) {
+        res.status(500).json({ 
+            success: false,
+            message: "Failed to fetch projects", 
+            error: error.message 
+        });
+    }
 };
 
 // Get project by ID
