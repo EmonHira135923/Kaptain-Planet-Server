@@ -39,6 +39,24 @@ export const getAllImages = async (req, res) => {
   }
 };
 
+export const getImageGallary = async (req, res) => {
+  try {
+    const imageCollection = getImage();
+    const images = await imageCollection.find({}).sort({ created_at: 1 }).limit(20).toArray();
+
+    res.status(200).send({
+        message:"Your All Images Here.",
+        success:true,
+         images 
+        });
+  } catch (err) {
+    res.status(500).send({ message: "Failed to fetch images",
+        success:false,
+        err:err.message
+     });
+  }
+};
+
 
 // ---------------- GET all images for a project ----------------
 export const getProjectImages = async (req, res) => {
@@ -58,6 +76,7 @@ export const getProjectImages = async (req, res) => {
      });
   }
 };
+
 
 // Get images by id 
 export const getImageById = async (req, res) => {

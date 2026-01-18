@@ -1,5 +1,5 @@
 import express, { Router } from "express";
-import { deleteProjectImage, getAllImages, getImageById, getProjectImages, updateProjectImage, upload, uploadProjectImages } from "../controllers/imagesCorner.controller.js";
+import { deleteProjectImage, getAllImages, getImageById, getImageGallary, getProjectImages, updateProjectImage, upload, uploadProjectImages } from "../controllers/imagesCorner.controller.js";
 import { verifyAdmin, verifyToken } from "../middlewares/auth.middleware.js";
 
 
@@ -9,6 +9,7 @@ const router = express.Router();
 
 
 router.get("/projects/:projectId/images", getProjectImages);
+router.get("/gallary/images",getImageGallary);
 
 
 // GET all images of a project
