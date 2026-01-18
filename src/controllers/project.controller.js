@@ -1,6 +1,6 @@
 // ProjectController.js
 import cloudinary from "../config/cloudinary.js";
-import { getProjects } from "../config/db.js";
+import { getImage, getProjects } from "../config/db.js";
 import { ObjectId } from "mongodb";
 import streamifier from "streamifier";
 import slugify from "slugify";
@@ -251,25 +251,56 @@ export const updateProjectById = async (req, res) => {
   }
 };
 
-// Delete project by ID
+// Delete project by ID + delete related images
 export const deleteProjectById = async (req, res) => {
   try {
     const projectCollection = getProjects();
+    const imageCollection = getImage();
     const id = req.params.id;
 
     if (!ObjectId.isValid(id)) {
       return res.status(400).json({ message: "Invalid project ID" });
     }
 
-    const result = await projectCollection.deleteOne({ _id: new ObjectId(id) });
+    // 1) Find project
+    const project = await projectCollection.findOne({ _id: new ObjectId(id) });
+    if (!project) return res.status(404).json({ message: "Project not found" });
 
-    if (result.deletedCount === 0) return res.status(404).json({ message: "Project not found" });
+    // 2) Delete project cover images from cloudinary
+    const coverImages = [project.image, project.image1, project.image2, project.image3];
+    for (let imgUrl of coverImages) {
+      if (imgUrl) {
+        const publicId = imgUrl.split("/").pop().split(".")[0];
+        await cloudinary.uploader.destroy(`projects/${publicId}`);
+      }
+    }
 
-    res.status(200).json({ message: "Project deleted successfully" });
+    // 3) Find gallery images of this project
+    const galleryImages = await imageCollection.find({ project_id: id }).toArray();
+
+    for (let img of galleryImages) {
+      await cloudinary.uploader.destroy(img.public_id);
+    }
+
+    // 4) Delete gallery images from DB
+    await imageCollection.deleteMany({ project_id: id });
+
+    // 5) Delete project from DB
+    await projectCollection.deleteOne({ _id: new ObjectId(id) });
+
+    res.status(200).json({ 
+      success: true, 
+      message: "Project and all related images deleted successfully" 
+    });
+
   } catch (error) {
-    res.status(500).json({ message: "Failed to delete project", error: error.message });
+    res.status(500).json({ 
+      message: "Failed to delete project", 
+      error: error.message 
+    });
   }
 };
+
 
 // Get project by slug
 export const getProjectBySlug = async (req, res) => {
@@ -297,22 +328,4 @@ export const getProjectsByCategory = async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: "Failed to fetch projects", error: error.message });
   }
-};
-
-// This is the template function for frontend form validation
-export const getProjectTemplate = () => {
-  return {
-    image: "String",
-    title: "String",
-    description: "String",
-    quote: "String",
-    image1: "String",
-    image2: "String",
-    content_description1: "String",
-    image3: "String",
-    content_description2: "String",
-    location: "String",
-    date: new Date(),
-    category: "String"
-  };
 };
