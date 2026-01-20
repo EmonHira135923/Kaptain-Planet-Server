@@ -1,10 +1,10 @@
 import express from "express";
 import {
-  createLatestImages,
   getLatestImages,
   updateLatestImage,
   deleteLatestImage,
   getLatestImageById,
+  createLatestImage,
 } from "../controllers/latestProjectImage.controller.js";
 import upload from "../middlewares/multer.config.js";
 import { verifyAdmin, verifyToken } from "../middlewares/auth.middleware.js";
@@ -16,8 +16,8 @@ router.post(
   "/latest-images/init",
   verifyToken,
   verifyAdmin,
-  upload.array("images", 5), // ৫টা ছবি একসাথে আপলোড করার জন্য
-  createLatestImages,
+  upload.single("image"), // ⬅️ single image
+  createLatestImage,
 );
 
 // ✅ Get all latest images (max 5)

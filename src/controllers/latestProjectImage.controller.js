@@ -18,46 +18,41 @@ const uploadToCloudinary = (buffer) => {
 };
 
 // 👉 POST: upload 5 images at once
-export const createLatestImages = async (req, res) => {
+export const createLatestImage = async (req, res) => {
   try {
     const collection = getLatestProjectImages();
-    const files = req.files;
+    const file = req.file;
 
-    if (!files || files.length === 0) {
-      return res
-        .status(400)
-        .json({ success: false, message: "No images uploaded" });
-    }
-
-    // Check exactly 5 images
-    if (files.length !== 5) {
+    if (!file) {
       return res.status(400).json({
         success: false,
-        message: "You must upload exactly 5 images at once",
+        message: "No image uploaded",
       });
     }
 
-    const images = [];
-    for (const file of files) {
-      const result = await uploadToCloudinary(file.buffer); // <--- buffer দিয়ে আপলোড
-      images.push({
-        imageUrl: result.secure_url,
-        public_id: result.public_id,
-        createdAt: new Date(),
-      });
-    }
+    // upload to cloudinary using buffer
+    const result = await uploadToCloudinary(file.buffer);
 
-    await collection.insertMany(images);
+    const imageDoc = {
+      imageUrl: result.secure_url,
+      public_id: result.public_id,
+      createdAt: new Date(),
+    };
+
+    const saved = await collection.insertOne(imageDoc);
 
     res.status(201).json({
       success: true,
-      message: "5 images uploaded successfully",
-      images,
+      message: "Image uploaded successfully",
+      image: {
+        _id: saved.insertedId,
+        ...imageDoc,
+      },
     });
   } catch (err) {
     res.status(500).json({
-      message: "Image not Uploaded",
       success: false,
+      message: "Image not uploaded",
       err: err.message,
     });
   }
