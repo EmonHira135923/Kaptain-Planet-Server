@@ -9,15 +9,13 @@ import projectStart from "../routes/startProject.routes.js";
 import comments from "../routes/comment.routes.js";
 import project from "../routes/project.routes.js";
 import image_corner from "../routes/imageCorner.routes.js";
+import latestProjectImage from "../routes/latestProjectImage.routes.js";
 
 const app = express();
 
 // ================= MIDDLEWARES =================
 const corsConfig = {
-  origin: [
-    `${process.env.LOCAL_DOMAIN}`,
-    `${process.env.SITE_DOMAIN}`,
-  ],
+  origin: [`${process.env.LOCAL_DOMAIN}`, `${process.env.SITE_DOMAIN}`],
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
@@ -55,7 +53,8 @@ app.use("/api", comments);
 app.use("/api", project);
 
 // ImageCorner
-app.use("/api",image_corner);
+app.use("/api", image_corner);
+app.use("/api", latestProjectImage);
 
 // ================= GLOBAL ERROR HANDLER =================
 app.use((err, req, res, next) => {
