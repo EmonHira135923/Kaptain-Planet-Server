@@ -4,6 +4,7 @@ import {
   getLatestImages,
   updateLatestImage,
   deleteLatestImage,
+  getLatestImageById,
 } from "../controllers/latestProjectImage.controller.js";
 import upload from "../middlewares/multer.config.js";
 import { verifyAdmin, verifyToken } from "../middlewares/auth.middleware.js";
@@ -21,6 +22,8 @@ router.post(
 
 // ✅ Get all latest images (max 5)
 router.get("/latest-images", getLatestImages);
+
+router.get("/latest-images/:id", getLatestImageById);
 
 // ✅ Update single image
 router.put(

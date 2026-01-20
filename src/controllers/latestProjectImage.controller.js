@@ -87,6 +87,34 @@ export const getLatestImages = async (req, res) => {
   }
 };
 
+export const getLatestImageById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const collection = getLatestProjectImages();
+
+    const image = await collection.findOne({ _id: new ObjectId(id) });
+
+    if (!image) {
+      return res.status(404).json({
+        message: "Image not found",
+        success: false,
+      });
+    }
+
+    res.status(200).json({
+      message: "Image fetched successfully",
+      success: true,
+      value: image, // frontend e useQuery এ value নেওয়া হবে
+    });
+  } catch (err) {
+    res.status(500).json({
+      message: "Failed to fetch image",
+      success: false,
+      err: err.message,
+    });
+  }
+};
+
 // 👉 UPDATE: update single image (buffer version)
 export const updateLatestImage = async (req, res) => {
   try {
